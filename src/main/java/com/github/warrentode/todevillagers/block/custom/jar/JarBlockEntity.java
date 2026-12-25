@@ -3,48 +3,49 @@ package com.github.warrentode.todevillagers.block.custom.jar;
 import com.github.warrentode.todevillagers.block.ModBlockEntities;
 import com.github.warrentode.todevillagers.utils.ModTags;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.Objects;
 
 public class JarBlockEntity extends BlockEntity {
-    public final ItemStackHandler inventory;
+    public final ItemStacksResourceHandler inventory;
     public static final int INVENTORY_SIZE = 64;
 
-    private final ItemStackHandler tipJarHandler = new ItemStackHandler(INVENTORY_SIZE) {
+    private final ItemStacksResourceHandler tipJarHandler = new ItemStacksResourceHandler(INVENTORY_SIZE) {
         @Override
-        protected void onContentsChanged(int slot) {
-            if (level != null) {
-                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            }
-            setChanged();
+        public boolean isValid(int slot, @NotNull ItemResource resource) {
+            return resource.test(stack ->
+                    stack.is(ModTags.Items.JAR_ITEMS) || stack.has(DataComponents.CONSUMABLE));
         }
 
         @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return stack.is(ModTags.Items.JAR_ITEMS);
+        protected void onContentsChanged(int slot, @NotNull ItemStack previousContents) {
+            markUpdated();
         }
     };
-    private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
     public JarBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.JAR_BLOCK_ENTITY.get(), pos, state);
@@ -52,81 +53,80 @@ public class JarBlockEntity extends BlockEntity {
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return lazyItemHandler.cast();
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
+        this.inventory.deserialize(input);
+    }
+
+    @Override
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
+        this.inventory.serialize(output);
+    }
+
+    @Override
+    protected void collectImplicitComponents(@NotNull DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.inventory.copyToList()));
+    }
+
+    @Override
+    protected void applyImplicitComponents(@NotNull DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+
+        ItemContainerContents containerContents = components.get(DataComponents.CONTAINER);
+
+        if (containerContents != null) {
+            NonNullList<ItemStack> itemStacks = NonNullList.withSize(
+                    Math.max(INVENTORY_SIZE, containerContents.getSlots()), ItemStack.EMPTY);
+            containerContents.copyInto(itemStacks);
+
+            for (int i = 0; i < INVENTORY_SIZE; ++i) {
+                ItemStack itemStack = itemStacks.get(i);
+                this.inventory.set(i, ItemResource.of(itemStack), itemStack.getCount());
+            }
         }
-
-        return super.getCapability(cap, side);
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-        lazyItemHandler = LazyOptional.of(() -> tipJarHandler);
-    }
-
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        lazyItemHandler.invalidate();
-    }
-
-    @Override
-    public void saveAdditional(@NotNull CompoundTag tag) {
-        super.saveAdditional(tag);
-        tag.put("inventory", tipJarHandler.serializeNBT());
     }
 
     @NotNull
-    public CompoundTag writeItems(CompoundTag tag) {
-        super.saveAdditional(tag);
-        tag.put("inventory", inventory.serializeNBT());
-        return tag;
-    }
-
-    public @NotNull CompoundTag getUpdateTag() {
-        return writeItems(new CompoundTag());
-    }
-
-    @Override
-    public void load(@NotNull CompoundTag tag) {
-        super.load(tag);
-        inventory.deserializeNBT(tag.getCompound("inventory"));
+    public DataComponentMap writeItems() {
+        return this.collectComponents();
     }
 
     public void saveToItem(@NotNull ItemStack stack) {
-        CompoundTag tag = new CompoundTag();
-        this.saveAdditional(tag);
-        if (!tag.isEmpty()) {
-            stack.addTagElement("BlockEntityTag", tag);
-        }
+        stack.applyComponents(this.writeItems());
     }
 
     public void loadFromItem(@NotNull ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        // 10 is the NBT type ID for CompoundTag
-        if (tag != null && tag.contains("BlockEntityTag", 10)) {
-            this.load(tag.getCompound("BlockEntityTag"));
-        }
+        this.applyComponentsFromItemStack(stack);
+        this.markUpdated();
     }
 
-    public ItemStackHandler getItems() {
+    public ItemStacksResourceHandler getItems() {
         return inventory;
     }
 
     public boolean placeItems(@Nullable Player player, ItemStack itemStack) {
-        for (int i = 0; i < this.inventory.getSlots(); ++i) {
-            ItemStack tipJarStack = inventory.getStackInSlot(i);
-            if (tipJarStack.isEmpty()) {
-                this.inventory.setStackInSlot(i, itemStack.split(1));
-                assert this.level != null;
-                this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(),
-                        GameEvent.Context.of(player, this.getBlockState()));
-                markUpdated();
-                assert player != null;
-                player.playSound(SoundEvents.ITEM_FRAME_ADD_ITEM);
-                return true;
+        for (int i = 0; i < this.inventory.size(); ++i) {
+            if (this.inventory.getAmountAsInt(i) == 0) {
+                try (Transaction transaction = Transaction.open(null)) {
+                    int inserted = this.inventory.insert(i, ItemResource.of(itemStack), 1, transaction);
+
+                    if (inserted == 1) {
+                        transaction.commit();
+                        itemStack.shrink(1);
+
+                        if (this.level != null) {
+                            this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(),
+                                    GameEvent.Context.of(player, this.getBlockState()));
+                        }
+
+                        if (player != null) {
+                            player.playSound(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.0F, 1.0F);
+                        }
+                        return true;
+                    }
+                }
             }
         }
 
@@ -134,40 +134,48 @@ public class JarBlockEntity extends BlockEntity {
     }
 
     public ItemStack removeItems() {
-        for (int i = 0; i < this.inventory.getSlots(); ++i) {
-            ItemStack tipJarStack = inventory.getStackInSlot(i);
-            if (!tipJarStack.isEmpty()) {
-                ItemStack item = tipJarStack.split(1);
-                markUpdated();
-                return item;
+        for (int i = 0; i < this.inventory.size(); ++i) {
+            ItemResource resource = this.inventory.getResource(i);
+
+            if (!resource.isEmpty()) {
+                ItemStack tipJarStack = ItemUtil.getStack(this.inventory, i);
+
+                try (Transaction transaction = Transaction.open(null)) {
+                    int extracted = this.inventory.extract(i, resource, 1, transaction);
+
+                    if (extracted == 1) {
+                        transaction.commit();
+                        return tipJarStack.split(1);
+                    }
+                }
             }
         }
         return ItemStack.EMPTY;
     }
 
     public boolean isEmpty() {
-        for (int i = 0; i < this.inventory.getSlots(); ++i) {
-            if (!inventory.getStackInSlot(i).isEmpty()) {
+        for (int i = 0; i < this.inventory.size(); ++i) {
+            if (this.inventory.getAmountAsInt(i) > 0) {
                 return false;
             }
         }
         return true;
     }
 
-    @Nullable
     @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
+    public @Nullable Packet<@NotNull ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public void onDataPacket(Connection net, @NotNull ClientboundBlockEntityDataPacket pkt) {
-        load(Objects.requireNonNull(pkt.getTag()));
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     private void markUpdated() {
         this.setChanged();
-        assert this.level != null;
-        this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 2);
+        if (this.level != null) {
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 }

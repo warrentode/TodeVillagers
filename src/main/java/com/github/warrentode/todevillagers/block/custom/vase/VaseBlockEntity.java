@@ -2,17 +2,22 @@ package com.github.warrentode.todevillagers.block.custom.vase;
 
 import com.github.warrentode.todevillagers.block.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -25,16 +30,16 @@ public class VaseBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public void load(@NotNull CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
         this.items.clear();
-        ContainerHelper.loadAllItems(tag, this.items);
+        ContainerHelper.loadAllItems(input, this.items);
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag tag) {
-        super.saveAdditional(tag);
-        ContainerHelper.saveAllItems(tag, this.items, true);
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.items, true);
     }
 
     public NonNullList<ItemStack> getItems() {
@@ -46,12 +51,15 @@ public class VaseBlockEntity extends BlockEntity implements Clearable {
             ItemStack vaseStack = this.items.get(i);
             if (vaseStack.isEmpty()) {
                 this.items.set(i, itemStack.split(1));
-                assert this.level != null;
-                this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(),
-                        GameEvent.Context.of(player, this.getBlockState()));
+                Level level = this.getLevel();
+                if (level != null) {
+                    level.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(),
+                            GameEvent.Context.of(player, this.getBlockState()));
+                }
                 setChanged();
-                assert player != null;
-                player.playSound(SoundEvents.ITEM_FRAME_ADD_ITEM);
+                if (player != null) {
+                    player.playSound(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.0F, 1.0F);
+                }
                 return true;
             }
         }
@@ -70,21 +78,31 @@ public class VaseBlockEntity extends BlockEntity implements Clearable {
         return ItemStack.EMPTY;
     }
 
+    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    public @NotNull CompoundTag getUpdateTag() {
-        CompoundTag tag = new CompoundTag();
-        this.saveAdditional(tag);
-        return tag;
+    @Override
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     public ItemStack getStoredItem(int slot) {
         return items.get(slot);
     }
 
+    @Override
     public void clearContent() {
         this.items.clear();
+        setChanged();
+    }
+
+    @Override
+    public void preRemoveSideEffects(@NotNull BlockPos pos, @NotNull BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (this.level != null) {
+            Containers.dropContents(this.level, pos, this.items);
+        }
     }
 }

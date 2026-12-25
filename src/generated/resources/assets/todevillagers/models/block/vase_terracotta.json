@@ -1,8 +1,0 @@
-{
-  "parent": "todevillagers:block/vase_block",
-  "textures": {
-    "1": "minecraft:block/terracotta",
-    "2": "minecraft:block/rooted_dirt",
-    "particle": "minecraft:block/terracotta"
-  }
-}

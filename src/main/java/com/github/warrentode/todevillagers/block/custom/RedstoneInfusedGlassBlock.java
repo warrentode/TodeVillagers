@@ -29,23 +29,23 @@ public class RedstoneInfusedGlassBlock extends Block {
         this.registerDefaultState(this.defaultBlockState().setValue(LIT, Boolean.FALSE));
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public float getShadeBrightness(@NotNull BlockState pState, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos) {
+    protected float getShadeBrightness(@NotNull BlockState pState, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos) {
         return 1.0F;
     }
 
-    public boolean propagatesSkylightDown(@NotNull BlockState pState, @NotNull BlockGetter pReader, @NotNull BlockPos pPos) {
+    @Override
+    protected boolean propagatesSkylightDown(@NotNull BlockState pState) {
         return true;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public void attack(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer) {
+    protected void attack(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer) {
         interact(pState, pLevel, pPos);
         super.attack(pState, pLevel, pPos, pPlayer);
     }
 
+    @Override
     public void stepOn(@NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull BlockState pState, @NotNull Entity pEntity) {
         if (!pEntity.isSteppingCarefully()) {
             interact(pState, pLevel, pPos);
@@ -54,18 +54,28 @@ public class RedstoneInfusedGlassBlock extends Block {
         super.stepOn(pLevel, pPos, pState, pEntity);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState pState, Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer, @NotNull InteractionHand pHand, @NotNull BlockHitResult pHit) {
-        if (pLevel.isClientSide) {
+    protected @NotNull InteractionResult useItemOn(@NotNull ItemStack itemStack, @NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer, @NotNull InteractionHand pHand, @NotNull BlockHitResult pHit) {
+        if (pLevel.isClientSide()) {
             spawnParticles(pLevel, pPos);
         }
         else {
             interact(pState, pLevel, pPos);
         }
 
-        ItemStack itemstack = pPlayer.getItemInHand(pHand);
-        return itemstack.getItem() instanceof BlockItem && (new BlockPlaceContext(pPlayer, pHand, itemstack, pHit)).canPlace() ? InteractionResult.PASS : InteractionResult.SUCCESS;
+        return itemStack.getItem() instanceof BlockItem && (new BlockPlaceContext(pPlayer, pHand, itemStack, pHit)).canPlace() ? InteractionResult.PASS : InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer, @NotNull BlockHitResult pHit) {
+        if (pLevel.isClientSide()) {
+            spawnParticles(pLevel, pPos);
+        }
+        else {
+            interact(pState, pLevel, pPos);
+        }
+
+        return InteractionResult.SUCCESS;
     }
 
     private static void interact(BlockState pState, Level pLevel, BlockPos pPos) {
@@ -76,11 +86,11 @@ public class RedstoneInfusedGlassBlock extends Block {
     }
 
     private static void spawnParticles(@NotNull Level pLevel, BlockPos pPos) {
-        RandomSource randomsource = pLevel.random;
+        RandomSource randomsource = pLevel.getRandom();
 
         for (Direction direction : Direction.values()) {
             BlockPos blockpos = pPos.relative(direction);
-            if (!pLevel.getBlockState(blockpos).isSolidRender(pLevel, blockpos)) {
+            if (!pLevel.getBlockState(blockpos).isSolidRender()) {
                 Direction.Axis direction$axis = direction.getAxis();
                 double d1 = direction$axis == Direction.Axis.X ? 0.5D + 0.5625D * (double) direction.getStepX() : (double) randomsource.nextFloat();
                 double d2 = direction$axis == Direction.Axis.Y ? 0.5D + 0.5625D * (double) direction.getStepY() : (double) randomsource.nextFloat();
@@ -90,7 +100,8 @@ public class RedstoneInfusedGlassBlock extends Block {
         }
     }
 
-    protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> pBuilder) {
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, @NotNull BlockState> pBuilder) {
         pBuilder.add(LIT);
     }
 }

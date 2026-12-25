@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "count": 1,
-  "ingredient": {
-    "item": "todevillagers:glowing_glass_door"
-  },
-  "result": "todevillagers:crushed_glass"
-}

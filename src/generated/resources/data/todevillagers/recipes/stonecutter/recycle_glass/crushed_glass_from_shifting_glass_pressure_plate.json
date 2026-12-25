@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "count": 1,
-  "ingredient": {
-    "item": "todevillagers:shifting_glass_pressure_plate"
-  },
-  "result": "todevillagers:crushed_glass"
-}

@@ -1,7 +1,0 @@
-{
-  "parent": "todevillagers:block/plate_block",
-  "textures": {
-    "1": "todevillagers:block/plate_glazed_cyan",
-    "particle": "todevillagers:block/plate_glazed_cyan"
-  }
-}

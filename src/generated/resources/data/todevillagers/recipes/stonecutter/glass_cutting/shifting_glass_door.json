@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "count": 1,
-  "ingredient": {
-    "item": "todevillagers:shifting_glass"
-  },
-  "result": "todevillagers:shifting_glass_door"
-}

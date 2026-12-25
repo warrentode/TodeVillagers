@@ -1,45 +1,46 @@
 package com.github.warrentode.todevillagers.datagen.recipes.builder;
 
-import com.github.warrentode.todevillagers.recipes.ModRecipes;
-import com.github.warrentode.todevillagers.recipes.ceramic.recipebook.CeramicRecipeBookTab;
+import com.github.warrentode.todevillagers.recipes.ceramic.CeramicRecipe;
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeBuilder;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeUnlockAdvancementBuilder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Consumer;
+import java.util.function.Function;
 
 import static com.github.warrentode.todevillagers.TodeVillagers.MODID;
 
-public class CeramicRecipesBuilder {
-    private CeramicRecipeBookTab tab;
+public class CeramicRecipesBuilder implements RecipeBuilder {
     private String group;
-    private final List<Ingredient> ingredients = Lists.newArrayList();
+    private String folder;
+    private final List<Function<HolderGetter<Item>, Ingredient>> ingredients = Lists.newArrayList();
     private final String recipeName;
     private final Item result;
     private final int count;
     private final int ceramicKilnTime;
     private final float experience;
-    private final Advancement.Builder advancement = Advancement.Builder.advancement();
+    private final RecipeUnlockAdvancementBuilder advancement = new RecipeUnlockAdvancementBuilder();
+    private ItemLike[] anyIngredientItems;
+    private boolean hasCriteria;
 
     public CeramicRecipesBuilder(String recipeName, @NotNull ItemLike result, int count, int ceramicKilnTime, float experience) {
         this.recipeName = recipeName;
@@ -47,8 +48,8 @@ public class CeramicRecipesBuilder {
         this.count = count;
         this.ceramicKilnTime = ceramicKilnTime;
         this.experience = experience;
-        this.tab = null;
         this.group = null;
+        this.folder = null;
     }
 
     @Contract("_, _, _, _, _ -> new")
@@ -56,8 +57,11 @@ public class CeramicRecipesBuilder {
         return new CeramicRecipesBuilder(recipeName, mainResult, count, cookingTime, experience);
     }
 
+    /**
+     * @noinspection unused
+     */
     public CeramicRecipesBuilder addIngredient(TagKey<Item> tagIn) {
-        return addIngredient(Ingredient.of(tagIn));
+        return addIngredient(items -> Ingredient.of(items.getOrThrow(tagIn)), 1);
     }
 
     public CeramicRecipesBuilder addIngredient(ItemLike itemIn) {
@@ -65,39 +69,41 @@ public class CeramicRecipesBuilder {
     }
 
     public CeramicRecipesBuilder addIngredient(ItemLike itemIn, int quantity) {
-        for (int i = 0; i < quantity; ++i) {
-            addIngredient(Ingredient.of(itemIn));
-        }
-        return this;
+        return addIngredient(Ingredient.of(itemIn), quantity);
     }
 
+    /** @noinspection unused*/
     public CeramicRecipesBuilder addIngredient(Ingredient ingredientIn) {
         return addIngredient(ingredientIn, 1);
     }
 
     public CeramicRecipesBuilder addIngredient(Ingredient ingredientIn, int quantity) {
+        return addIngredient(items -> ingredientIn, quantity);
+    }
+
+    private CeramicRecipesBuilder addIngredient(Function<HolderGetter<Item>, Ingredient> ingredient, int quantity) {
         for (int i = 0; i < quantity; ++i) {
-            ingredients.add(ingredientIn);
+            ingredients.add(ingredient);
         }
         return this;
     }
 
-    public CeramicRecipesBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
-        advancement.addCriterion(criterionName, criterionTrigger);
+    @Override
+    public @NotNull CeramicRecipesBuilder unlockedBy(@NotNull String criterionName, @NotNull Criterion<?> criterionTrigger) {
+        advancement.unlockedBy(criterionName, criterionTrigger);
+        this.hasCriteria = true;
         return this;
     }
 
+    /** @noinspection unused*/
     public CeramicRecipesBuilder unlockedByItems(String criterionName, ItemLike... items) {
         return unlockedBy(criterionName, InventoryChangeTrigger.TriggerInstance.hasItems(items));
     }
 
+    /** @noinspection unused*/
     public CeramicRecipesBuilder unlockedByAnyIngredient(ItemLike... items) {
-        advancement.addCriterion("has_any_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(items).build()));
-        return this;
-    }
-
-    public CeramicRecipesBuilder setRecipeBookTab(CeramicRecipeBookTab tab) {
-        this.tab = tab;
+        this.anyIngredientItems = items;
+        this.hasCriteria = true;
         return this;
     }
 
@@ -106,119 +112,90 @@ public class CeramicRecipesBuilder {
         return this;
     }
 
-    public void build(Consumer<FinishedRecipe> consumerIn) {
-        ResourceLocation location;
-        if (recipeName != null) {
-            location = ResourceLocation.tryParse(recipeName);
-        }
-        else {
-            location = ForgeRegistries.ITEMS.getKey(result);
-        }
-        assert location != null;
-        build(consumerIn, MODID + ":ceramics/" + tab + "/" + group + "/" + location.getPath());
+    public CeramicRecipesBuilder setFolder(String folder) {
+        this.folder = folder;
+        return this;
     }
 
-    public void build(Consumer<FinishedRecipe> consumerIn, String save) {
-        ResourceLocation resourcelocation = ForgeRegistries.ITEMS.getKey(result);
-        if ((new ResourceLocation(save)).equals(resourcelocation)) {
+    @Override
+    public @NotNull CeramicRecipesBuilder group(String group) {
+        this.group = group;
+        return this;
+    }
+
+    @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+        Identifier location;
+        if (recipeName != null) {
+            location = Identifier.tryParse(recipeName);
+        }
+        else {
+            location = BuiltInRegistries.ITEM.getKey(result);
+        }
+
+        Objects.requireNonNull(location, "Invalid ceramic recipe name: " + recipeName);
+
+        return ResourceKey.create(
+                Registries.RECIPE,
+                Identifier.fromNamespaceAndPath(MODID,
+                        "ceramics/" + (folder == null ? "" : folder + "/") + group + "/" + location.getPath())
+        );
+    }
+
+    public void build(RecipeOutput output) {
+        save(output, defaultId());
+    }
+
+    /**
+     * @noinspection unused
+     */
+    public void build(RecipeOutput output, String save) {
+        Identifier resultLocation = BuiltInRegistries.ITEM.getKey(result);
+        Identifier saveLocation = Identifier.parse(save);
+
+        if (saveLocation.equals(resultLocation)) {
             throw new IllegalStateException("Ceramic Recipe " + save + " should remove its 'save' argument");
         }
         else {
-            build(consumerIn, new ResourceLocation(save));
+            build(output, saveLocation);
         }
     }
 
-    public void build(Consumer<FinishedRecipe> consumerIn, ResourceLocation id) {
-        if (!advancement.getCriteria().isEmpty()) {
-            advancement.parent(new ResourceLocation("recipes/root")).addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-                    .rewards(AdvancementRewards.Builder.recipe(id))
-                    .requirements(RequirementsStrategy.OR);
-            ResourceLocation advancementId = new ResourceLocation(MODID, "recipes/" + id.getPath());
-            consumerIn.accept(new Result(id, result, count, ingredients, ceramicKilnTime, experience, tab, group, advancement, advancementId));
-        }
-        else {
-            consumerIn.accept(new Result(id, result, count, ingredients, ceramicKilnTime, experience, tab, group));
-        }
+    public void build(RecipeOutput output, Identifier id) {
+        save(output, ResourceKey.create(Registries.RECIPE, id));
     }
 
-    public static class Result implements FinishedRecipe {
-        private final ResourceLocation id;
-        private final CeramicRecipeBookTab tab;
-        private final String group;
-        private final List<Ingredient> ingredients;
-        private final Item result;
-        private final int count;
-        private final int ceramicKilnTime;
-        private final float experience;
-        private final Advancement.Builder advancement;
-        private final ResourceLocation advancementId;
+    @Override
+    public void save(@NotNull RecipeOutput output, @NotNull ResourceKey<Recipe<?>> id) {
+        HolderGetter<Item> itemLookup = output.lookup(Registries.ITEM);
+        List<Ingredient> resolvedIngredients = Lists.newArrayList();
 
-        public Result(ResourceLocation idIn, Item resultIn, int countIn, List<Ingredient> ingredientsIn, int ceramicKilnTimeIn, float experienceIn, @Nullable CeramicRecipeBookTab tabIn, String groupIn, @Nullable Advancement.Builder advancement, @Nullable ResourceLocation advancementId) {
-            this.id = idIn;
-            this.tab = tabIn;
-            this.group = groupIn;
-            this.ingredients = ingredientsIn;
-            this.result = resultIn;
-            this.count = countIn;
-            this.ceramicKilnTime = ceramicKilnTimeIn;
-            this.experience = experienceIn;
-            this.advancement = advancement;
-            this.advancementId = advancementId;
+        for (Function<HolderGetter<Item>, Ingredient> ingredient : ingredients) {
+            resolvedIngredients.add(ingredient.apply(itemLookup));
         }
 
-        public Result(ResourceLocation idIn, Item resultIn, int countIn, List<Ingredient> ingredientsIn, int ceramicKilnTimeIn, float experienceIn, @Nullable CeramicRecipeBookTab tabIn, String groupIn) {
-            this(idIn, resultIn, countIn, ingredientsIn, ceramicKilnTimeIn, experienceIn, tabIn, groupIn, null, null);
+        if (anyIngredientItems != null) {
+            advancement.unlockedBy(
+                    "has_any_ingredient",
+                    InventoryChangeTrigger.TriggerInstance.hasItems(
+                            ItemPredicate.Builder.item().of(itemLookup, anyIngredientItems).build()
+                    )
+            );
         }
 
-        @Override
-        public void serializeRecipeData(@NotNull JsonObject json) {
-            if (tab != null) {
-                json.addProperty("recipe_book_tab", tab.toString());
-            }
-            if (group != null) {
-                json.addProperty("group", group);
-            }
+        CeramicRecipe recipe = new CeramicRecipe(
+                new Recipe.CommonInfo(true),
+                Objects.requireNonNullElse(group, ""),
+                resolvedIngredients,
+                new ItemStackTemplate(result, count),
+                experience,
+                ceramicKilnTime
+        );
 
-            if (experience > 0) {
-                json.addProperty("experience", experience);
-            }
-            json.addProperty("ceramicKilnTime", ceramicKilnTime);
+        AdvancementHolder advancementHolder = hasCriteria
+                ? advancement.build(output, id, (String) null)
+                : null;
 
-            JsonArray arrayIngredients = new JsonArray();
-
-            for (Ingredient ingredient : ingredients) {
-                arrayIngredients.add(ingredient.toJson());
-            }
-            json.add("ingredients", arrayIngredients);
-
-            JsonObject objectResult = new JsonObject();
-            objectResult.addProperty("item", Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(result)).toString());
-            if (count > 1) {
-                objectResult.addProperty("count", count);
-            }
-            json.add("result", objectResult);
-        }
-
-        @Override
-        public @NotNull ResourceLocation getId() {
-            return id;
-        }
-
-        @Override
-        public @NotNull RecipeSerializer<?> getType() {
-            return ModRecipes.CERAMIC_SERIALIZER.get();
-        }
-
-        @Nullable
-        @Override
-        public JsonObject serializeAdvancement() {
-            return advancement != null ? advancement.serializeToJson() : null;
-        }
-
-        @Nullable
-        @Override
-        public ResourceLocation getAdvancementId() {
-            return advancementId;
-        }
+        output.accept(id, recipe, advancementHolder);
     }
 }

@@ -7,7 +7,7 @@ import com.github.warrentode.todevillagers.villagers.ModVillagers;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.common.data.LanguageProvider;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -15,6 +15,9 @@ import java.util.TreeMap;
 import static com.github.warrentode.todevillagers.TodeVillagers.MODID;
 
 public class LanguageFileGen extends LanguageProvider {
+    /**
+     * @noinspection deprecation
+     */
     @SuppressWarnings("unused")
     private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().disableHtmlEscaping().setLenient().create();
     @SuppressWarnings("unused")
@@ -28,7 +31,7 @@ public class LanguageFileGen extends LanguageProvider {
 
     @SuppressWarnings("unused")
     public LanguageFileGen(PackOutput packOutput, String modid, String locale) {
-        super(packOutput, MODID, locale);
+        super(packOutput, modid, locale);
         this.packOutput = packOutput;
         this.modid = modid;
         this.locale = locale;
@@ -44,12 +47,48 @@ public class LanguageFileGen extends LanguageProvider {
         addBlocks();
         addContainers();
         addItemGroups();
+        addConfig();
+    }
+
+    String configPrefix = MODID + ".configuration.";
+    String configSuffix = ".tooltip";
+
+    private void addConfig() {
+
+        add(configPrefix + "title", "TodeVillager Configs");
+        add(configPrefix + "section." + MODID + ".common.toml", "TodeVillager Configs");
+        add(configPrefix + "section." + MODID + ".common.toml.title", "TodeVillager Configs");
+
+        buildConfigLabel("injected_house_weights", "Villager House Spawn Weights");
+
+        buildConfigLabel("baker_house_spawn_weight", "Baker Weight");
+        buildConfigComment("baker_house_spawn_weight", "Default 3");
+
+        buildConfigLabel("disc_jockey_house_spawn_weight", "Disc Jockey Weight");
+        buildConfigComment("disc_jockey_house_spawn_weight", "Default 1");
+
+        buildConfigLabel("glassblower_house_spawn_weight", "Glassblower Weight");
+        buildConfigComment("glassblower_house_spawn_weight", "Default 2");
+
+        buildConfigLabel("potter_house_spawn_weight", "Potter Weight");
+        buildConfigComment("potter_house_spawn_weight", "Default 2");
+
+        buildConfigLabel("retired_trader_house_spawn_weight", "Retired Trader Weight");
+        buildConfigComment("retired_trader_house_spawn_weight", "Default 1");
+    }
+
+    private void buildConfigComment(String key, String translation) {
+        add(configPrefix + key + configSuffix, translation);
+    }
+
+    private void buildConfigLabel(String key, String translation) {
+        add(configPrefix + key, translation);
     }
 
     private void addItemGroups() {
-        add("itemGroup." + ModCreativeModeTab.TODEVILLAGERS_TAB.getId().getPath(), "TodeVillagers Tab");
-        add("itemGroup." + ModCreativeModeTab.TODEVILLAGERS_GLASS_TAB.getId().getPath(), "Glassblower's Tab");
-        add("itemGroup." + ModCreativeModeTab.TODEVILLAGERS_POTTERS_TAB.getId().getPath(), "Potter's Tab");
+        add("itemGroup." + ModCreativeModeTab.getKey(ModCreativeModeTab.TODEVILLAGERS_TAB.get()).identifier().getPath(), "TodeVillagers Tab");
+        add("itemGroup." + ModCreativeModeTab.getKey(ModCreativeModeTab.TODEVILLAGERS_GLASS_TAB.get()).identifier().getPath(), "Glassblower's Tab");
+        add("itemGroup." + ModCreativeModeTab.getKey(ModCreativeModeTab.TODEVILLAGERS_POTTERS_TAB.get()).identifier().getPath(), "Potter's Tab");
     }
 
     private void addContainers() {
@@ -282,10 +321,10 @@ public class LanguageFileGen extends LanguageProvider {
     }
 
     private void addEntities() {
-        add("entity.minecraft.villager." + MODID + "." + ModVillagers.DISC_JOCKEY.getId().getPath(), "Disc Jockey");
-        add("entity.minecraft.villager." + MODID + "." + ModVillagers.GLASSBLOWER.getId().getPath(), "Glassblower");
-        add("entity.minecraft.villager." + MODID + "." + ModVillagers.RETIRED_TRADER.getId().getPath(), "Retired Trader");
-        add("entity.minecraft.villager." + MODID + "." + ModVillagers.POTTER.getId().getPath(), "Potter");
-        add("entity.minecraft.villager." + MODID + "." + ModVillagers.BAKER.getId().getPath(), "Baker");
+        add("entity." + MODID + ".villager." + ModVillagers.DISC_JOCKEY.key().identifier().getPath(), "Disc Jockey");
+        add("entity." + MODID + ".villager." + ModVillagers.GLASSBLOWER.key().identifier().getPath(), "Glassblower");
+        add("entity." + MODID + ".villager." + ModVillagers.RETIRED_TRADER.key().identifier().getPath(), "Retired Trader");
+        add("entity." + MODID + ".villager." + ModVillagers.POTTER.key().identifier().getPath(), "Potter");
+        add("entity." + MODID + ".villager." + ModVillagers.BAKER.key().identifier().getPath(), "Baker");
     }
 }

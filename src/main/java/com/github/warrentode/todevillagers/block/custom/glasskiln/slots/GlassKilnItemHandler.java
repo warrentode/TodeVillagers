@@ -2,23 +2,25 @@ package com.github.warrentode.todevillagers.block.custom.glasskiln.slots;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
-public class GlassKilnItemHandler implements IItemHandler {
+public class GlassKilnItemHandler implements ResourceHandler<@NotNull ItemResource> {
     private static final int FUEL_SLOT = 4;
     private static final int RESULT_SLOT = 5;
     private static final int INVENTORY_SIZE = RESULT_SLOT + 1;
-    private final IItemHandler handler;
+    private final ResourceHandler<@NotNull ItemResource> handler;
     private final Direction side;
     private final Predicate<Integer> extract;
     private final BiPredicate<Integer, ItemStack> insert;
 
-    public GlassKilnItemHandler(IItemHandler handler, BiPredicate<Integer, ItemStack> insert, Predicate<Integer> extract, @Nullable Direction side) {
+    public GlassKilnItemHandler(ResourceHandler<@NotNull ItemResource> handler, BiPredicate<Integer, ItemStack> insert, Predicate<Integer> extract, @Nullable Direction side) {
         this.handler = handler;
         this.side = side;
         this.extract = extract;
@@ -26,35 +28,41 @@ public class GlassKilnItemHandler implements IItemHandler {
     }
 
     @Override
-    public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
-        return handler.isItemValid(slot, stack);
+    public boolean isValid(int slot, @NotNull ItemResource resource) {
+        return handler.isValid(slot, resource);
     }
 
     @Override
-    public int getSlots() {
-        return handler.getSlots();
+    public int size() {
+        return handler.size();
     }
 
     @Override
-    @Nonnull
-    public ItemStack getStackInSlot(int slot) {
-        return handler.getStackInSlot(slot);
-    }
-
-    @Nonnull
-    @Override
-    public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
-        return this.insert.test(slot, stack) ? this.handler.insertItem(slot, stack, simulate) : stack;
-    }
-
-    @Nonnull
-    @Override
-    public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        return this.extract.test(slot) ? this.handler.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+    public @NotNull ItemResource getResource(int slot) {
+        return handler.getResource(slot);
     }
 
     @Override
-    public int getSlotLimit(int slot) {
-        return handler.getSlotLimit(slot);
+    public long getAmountAsLong(int slot) {
+        return handler.getAmountAsLong(slot);
+    }
+
+    @Override
+    public long getCapacityAsLong(int slot, @NotNull ItemResource resource) {
+        return handler.getCapacityAsLong(slot, resource);
+    }
+
+    @Override
+    public int insert(int slot, @NotNull ItemResource resource, int amount, @NotNull TransactionContext transaction) {
+        return this.insert.test(slot, resource.toStack(amount))
+                ? this.handler.insert(slot, resource, amount, transaction)
+                : 0;
+    }
+
+    @Override
+    public int extract(int slot, @NotNull ItemResource resource, int amount, @NotNull TransactionContext transaction) {
+        return this.extract.test(slot)
+                ? this.handler.extract(slot, resource, amount, transaction)
+                : 0;
     }
 }

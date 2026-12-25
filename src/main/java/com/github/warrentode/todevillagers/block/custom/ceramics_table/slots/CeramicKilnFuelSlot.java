@@ -1,23 +1,24 @@
 package com.github.warrentode.todevillagers.block.custom.ceramics_table.slots;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
 
-public class CeramicKilnFuelSlot extends SlotItemHandler {
+public class CeramicKilnFuelSlot extends ResourceHandlerSlot {
     private final ContainerData kilnBlockData;
 
-    public CeramicKilnFuelSlot(ContainerData kilnBlockData, IItemHandler itemHandler, int index, int x, int y) {
-        super(itemHandler, index, x, y);
+    public CeramicKilnFuelSlot(ContainerData kilnBlockData, ItemStacksResourceHandler itemHandler, int index, int x, int y) {
+        super(itemHandler, itemHandler::set, index, x, y);
         this.kilnBlockData = kilnBlockData;
     }
 
     @Override
     public boolean mayPlace(@NotNull ItemStack stack) {
-        return net.minecraftforge.common.ForgeHooks.getBurnTime(stack, null) > 0 || isBucket(stack);
+        return stack.has(DataComponents.COOKING_FUEL) || isBucket(stack);
     }
 
     @Override

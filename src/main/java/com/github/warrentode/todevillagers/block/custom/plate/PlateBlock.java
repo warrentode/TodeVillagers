@@ -3,8 +3,9 @@ package com.github.warrentode.todevillagers.block.custom.plate;
 import com.github.warrentode.todevillagers.utils.ShapeUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.Containers;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -14,12 +15,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -33,7 +34,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 public class PlateBlock extends BaseEntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<@NotNull Direction> FACING = HorizontalDirectionalBlock.FACING;
 
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
@@ -57,34 +58,47 @@ public class PlateBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void createBlockStateDefinition(@NotNull StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(@NotNull StateDefinition.Builder<Block, @NotNull BlockState> builder) {
         builder.add(FACING);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
-        ItemStack heldStack = player.getItemInHand(InteractionHand.MAIN_HAND);
+    protected @NotNull InteractionResult useItemOn(@NotNull ItemStack heldStack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         int slot = 0;
+
         if (blockEntity instanceof PlateBlockEntity plateBlockEntity) {
             ItemStack existing = plateBlockEntity.getStoredItem(slot);
 
-            if (existing.isEmpty() && !heldStack.isEdible()) {
+            if (existing.isEmpty() && heldStack.get(DataComponents.FOOD) == null) {
                 return InteractionResult.FAIL;
             }
-            if (existing.isEmpty() && !heldStack.isEmpty() && heldStack.isEdible()) {
+            if (existing.isEmpty() && !heldStack.isEmpty() && heldStack.get(DataComponents.FOOD) != null) {
                 if (plateBlockEntity.addFood(player, heldStack)) {
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.SUCCESS;
                 }
             }
             if (heldStack.isEmpty() && !existing.isEmpty()) {
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
+            }
+        }
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult hit) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+
+        if (blockEntity instanceof PlateBlockEntity plateBlockEntity) {
+            ItemStack existing = plateBlockEntity.getStoredItem(0);
+
+            if (!existing.isEmpty()) {
                 ItemStack stack = plateBlockEntity.removeFood();
                 ItemStack received = new ItemStack(stack.copy().getItem());
-                player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM);
+                player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0F, 1.0F);
 
                 if (!player.addItem(received)) {
-                    player.drop(received, false);
+                    player.drop(received, false, Prediction.PREDICTED);
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -92,19 +106,6 @@ public class PlateBlock extends BaseEntityBlock {
         return InteractionResult.PASS;
     }
 
-    @SuppressWarnings("deprecation")
-    public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            BlockEntity blockentity = level.getBlockEntity(pos);
-            if (blockentity instanceof PlateBlockEntity) {
-                Containers.dropContents(level, pos, ((PlateBlockEntity) blockentity).getItems());
-            }
-
-            super.onRemove(state, level, pos, newState, isMoving);
-        }
-    }
-
-    @SuppressWarnings("deprecation")
     @Override
     public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
         return SHAPES.get(state.getValue(FACING));
@@ -117,12 +118,12 @@ public class PlateBlock extends BaseEntityBlock {
                 context.getHorizontalDirection().getOpposite());
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.MODEL;
     }
 
+    @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new PlateBlockEntity(pos, state);
     }

@@ -1,7 +1,0 @@
-{
-  "parent": "todevillagers:block/jar_block",
-  "textures": {
-    "1": "minecraft:block/pink_stained_glass",
-    "particle": "minecraft:block/pink_stained_glass"
-  }
-}

@@ -1,35 +1,33 @@
 package com.github.warrentode.todevillagers.block.custom.ceramics_table.slots;
 
 import com.github.warrentode.todevillagers.block.custom.ceramics_table.CeramicTableBlockEntity;
-import com.github.warrentode.todevillagers.recipes.ModRecipes;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collections;
 
-public class CeramicKilnResultSlot extends SlotItemHandler {
+public class CeramicKilnResultSlot extends ResourceHandlerSlot {
     public final CeramicTableBlockEntity kilnBlockEntity;
     private final Player player;
     private int removeCount;
 
-    public CeramicKilnResultSlot(Player player, CeramicTableBlockEntity kilnBlockEntity, IItemHandler itemHandler, int index, int x, int y) {
-        super(itemHandler, index, x, y);
+    public CeramicKilnResultSlot(Player player, CeramicTableBlockEntity kilnBlockEntity, ItemStacksResourceHandler itemHandler, int index, int x, int y) {
+        super(itemHandler, itemHandler::set, index, x, y);
         this.kilnBlockEntity = kilnBlockEntity;
         this.player = player;
     }
 
     @Override
     public boolean mayPlace(@NotNull ItemStack stack) {
-        return net.minecraftforge.common.ForgeHooks.getBurnTime(stack, ModRecipes.RECIPE_TYPE_GLASSBLOWING.get()) > 0;
+        return stack.has(DataComponents.COOKING_FUEL);
     }
 
     @Override
-    @Nonnull
-    public ItemStack remove(int amount) {
+    public @NotNull ItemStack remove(int amount) {
         if (this.hasItem()) {
             this.removeCount += Math.min(amount, this.getItem().getCount());
         }
@@ -51,9 +49,9 @@ public class CeramicKilnResultSlot extends SlotItemHandler {
 
     @Override
     protected void checkTakeAchievements(@NotNull ItemStack stack) {
-        stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
+        stack.onCraftedBy(this.player, this.removeCount);
 
-        if (!this.player.level().isClientSide) {
+        if (!this.player.level().isClientSide()) {
             kilnBlockEntity.awardUsedRecipes(this.player, Collections.singletonList(stack));
         }
 

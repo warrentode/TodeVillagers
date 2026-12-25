@@ -12,7 +12,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:air"
+            "id": "minecraft:air"
           }
         },
         {
@@ -24,7 +24,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:air"
+            "id": "minecraft:air"
           }
         },
         {
@@ -37,7 +37,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:cobweb"
+            "id": "minecraft:cobweb"
           }
         },
         {
@@ -50,7 +50,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:cobweb"
+            "id": "minecraft:cobweb"
           }
         },
         {
@@ -63,7 +63,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:cobweb"
+            "id": "minecraft:cobweb"
           }
         },
         {
@@ -76,7 +76,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:cobweb"
+            "id": "minecraft:cobweb"
           }
         },
         {
@@ -89,7 +89,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:cobweb"
+            "id": "minecraft:cobweb"
           }
         },
         {
@@ -102,7 +102,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:cobweb"
+            "id": "minecraft:cobweb"
           }
         },
         {
@@ -115,7 +115,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:mossy_cobblestone"
+            "id": "minecraft:mossy_cobblestone"
           }
         },
         {
@@ -127,7 +127,7 @@
             "block": "minecraft:stripped_oak_log"
           },
           "output_state": {
-            "Name": "minecraft:smooth_sandstone"
+            "id": "minecraft:smooth_sandstone"
           }
         },
         {
@@ -139,7 +139,7 @@
             "block": "minecraft:oak_planks"
           },
           "output_state": {
-            "Name": "minecraft:sandstone"
+            "id": "minecraft:sandstone"
           }
         },
         {
@@ -149,8 +149,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "north",
                 "half": "bottom",
                 "shape": "straight"
@@ -158,8 +158,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "north",
               "half": "bottom",
               "shape": "straight"
@@ -173,8 +173,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "east": "false",
                 "north": "false",
                 "south": "false",
@@ -183,8 +183,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:iron_bars",
-            "Properties": {
+            "id": "minecraft:iron_bars",
+            "properties": {
               "east": "false",
               "north": "false",
               "south": "false",
@@ -199,8 +199,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "north",
                 "half": "top",
                 "shape": "inner_left"
@@ -208,8 +208,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "north",
               "half": "top",
               "shape": "inner_left"
@@ -223,8 +223,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "west",
                 "half": "top",
                 "shape": "straight"
@@ -232,8 +232,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "east",
               "half": "top",
               "shape": "straight"
@@ -247,8 +247,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "south",
                 "half": "top",
                 "shape": "inner_right"
@@ -256,8 +256,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "south",
               "half": "top",
               "shape": "inner_right"
@@ -271,8 +271,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "south",
                 "half": "bottom",
                 "shape": "outer_left"
@@ -280,8 +280,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "south",
               "half": "bottom",
               "shape": "outer_left"
@@ -295,8 +295,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "east",
                 "half": "bottom",
                 "shape": "straight"
@@ -304,8 +304,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "east",
               "half": "bottom",
               "shape": "straight"
@@ -319,8 +319,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "north",
                 "half": "bottom",
                 "shape": "outer_right"
@@ -328,8 +328,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "north",
               "half": "bottom",
               "shape": "outer_right"
@@ -343,8 +343,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "south",
                 "half": "bottom",
                 "shape": "straight"
@@ -352,8 +352,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "south",
               "half": "bottom",
               "shape": "straight"
@@ -367,8 +367,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "north",
                 "half": "top",
                 "shape": "straight"
@@ -376,8 +376,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "north",
               "half": "top",
               "shape": "straight"
@@ -391,8 +391,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "south",
                 "half": "top",
                 "shape": "straight"
@@ -400,8 +400,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "south",
               "half": "top",
               "shape": "straight"
@@ -415,8 +415,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "north",
                 "half": "top",
                 "shape": "inner_right"
@@ -424,8 +424,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "north",
               "half": "top",
               "shape": "inner_right"
@@ -439,8 +439,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "east",
                 "half": "top",
                 "shape": "straight"
@@ -448,8 +448,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "east",
               "half": "top",
               "shape": "straight"
@@ -463,8 +463,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "east",
                 "half": "top",
                 "shape": "inner_right"
@@ -472,8 +472,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "east",
               "half": "top",
               "shape": "inner_right"
@@ -487,8 +487,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "south",
                 "half": "bottom",
                 "shape": "outer_right"
@@ -496,8 +496,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "south",
               "half": "bottom",
               "shape": "outer_right"
@@ -511,8 +511,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "west",
                 "half": "bottom",
                 "shape": "straight"
@@ -520,8 +520,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "west",
               "half": "bottom",
               "shape": "straight"
@@ -535,8 +535,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_stairs",
-              "Properties": {
+              "id": "minecraft:oak_stairs",
+              "properties": {
                 "facing": "west",
                 "half": "bottom",
                 "shape": "outer_right"
@@ -544,8 +544,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_stairs",
-            "Properties": {
+            "id": "minecraft:sandstone_stairs",
+            "properties": {
               "facing": "west",
               "half": "bottom",
               "shape": "outer_right"
@@ -559,15 +559,15 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "east": "true"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "east": "true"
             }
           }
@@ -579,16 +579,16 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "east": "true",
                 "south": "true"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "east": "true",
               "south": "true"
             }
@@ -601,15 +601,15 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "north": "true"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "north": "true"
             }
           }
@@ -621,16 +621,16 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "south": "true",
                 "west": "true"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "south": "true",
               "west": "true"
             }
@@ -643,15 +643,15 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "north": "true"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "north": "true"
             }
           }
@@ -663,15 +663,15 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "south": "true"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "south": "true"
             }
           }
@@ -683,15 +683,15 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "north": "true"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "north": "true"
             }
           }
@@ -703,15 +703,15 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "west": "true"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "west": "true"
             }
           }
@@ -723,8 +723,8 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence",
-              "Properties": {
+              "id": "minecraft:oak_fence",
+              "properties": {
                 "east": "true",
                 "north": "true",
                 "south": "true",
@@ -733,8 +733,8 @@
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence",
-            "Properties": {
+            "id": "minecraft:jungle_fence",
+            "properties": {
               "east": "true",
               "north": "true",
               "south": "true",
@@ -749,16 +749,16 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence_gate",
-              "Properties": {
+              "id": "minecraft:oak_fence_gate",
+              "properties": {
                 "facing": "west",
                 "in_wall": "false"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence_gate",
-            "Properties": {
+            "id": "minecraft:jungle_fence_gate",
+            "properties": {
               "facing": "west",
               "in_wall": "false"
             }
@@ -771,16 +771,16 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence_gate",
-              "Properties": {
+              "id": "minecraft:oak_fence_gate",
+              "properties": {
                 "facing": "south",
                 "in_wall": "false"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence_gate",
-            "Properties": {
+            "id": "minecraft:jungle_fence_gate",
+            "properties": {
               "facing": "south",
               "in_wall": "false"
             }
@@ -793,16 +793,16 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_fence_gate",
-              "Properties": {
+              "id": "minecraft:oak_fence_gate",
+              "properties": {
                 "facing": "north",
                 "in_wall": "false"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:jungle_fence_gate",
-            "Properties": {
+            "id": "minecraft:jungle_fence_gate",
+            "properties": {
               "facing": "north",
               "in_wall": "false"
             }
@@ -817,7 +817,7 @@
             "block": "minecraft:oak_log"
           },
           "output_state": {
-            "Name": "minecraft:chiseled_sandstone"
+            "id": "minecraft:chiseled_sandstone"
           }
         },
         {
@@ -827,15 +827,15 @@
           "input_predicate": {
             "predicate_type": "minecraft:blockstate_match",
             "block_state": {
-              "Name": "minecraft:oak_slab",
-              "Properties": {
+              "id": "minecraft:oak_slab",
+              "properties": {
                 "type": "bottom"
               }
             }
           },
           "output_state": {
-            "Name": "minecraft:sandstone_slab",
-            "Properties": {
+            "id": "minecraft:sandstone_slab",
+            "properties": {
               "type": "bottom"
             }
           }
@@ -846,10 +846,10 @@
           },
           "input_predicate": {
             "predicate_type": "minecraft:block_match",
-            "block": "minecraft:grass"
+            "block": "minecraft:short_grass"
           },
           "output_state": {
-            "Name": "minecraft:air"
+            "id": "minecraft:air"
           }
         }
       ]

@@ -1,76 +1,84 @@
 package com.github.warrentode.todevillagers.recipes.glassblowing;
 
-import com.github.warrentode.todevillagers.TodeVillagers;
-import com.github.warrentode.todevillagers.block.ModBlocks;
-import com.github.warrentode.todevillagers.recipes.glassblowing.recipebook.GlassblowingRecipeBookTab;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-import java.util.EnumSet;
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.github.warrentode.todevillagers.TodeVillagers.MODID;
 
-public class GlassblowingRecipe implements Recipe<RecipeWrapper> {
+public class GlassblowingRecipe implements Recipe<@NotNull RecipeInput> {
     public static final int INPUT_SLOTS = 4;
 
-    private final ResourceLocation id;
+    private final Recipe.CommonInfo commonInfo;
     private final String group;
-    private final GlassblowingRecipeBookTab tab;
-    private final NonNullList<Ingredient> ingredients;
-    private final ItemStack result;
+    private final List<Ingredient> ingredients;
+    private final ItemStackTemplate result;
     private final float experience;
     private final int glassblowingTime;
 
-    public GlassblowingRecipe(ResourceLocation id, String group, @Nullable GlassblowingRecipeBookTab tab, NonNullList<Ingredient> ingredients, ItemStack result, float experience, int glassblowingTime) {
-        this.id = id;
+    public static final MapCodec<GlassblowingRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(instance ->
+            instance.group(
+                    Recipe.CommonInfo.MAP_CODEC.forGetter(recipe -> recipe.commonInfo),
+                    Codec.STRING.fieldOf("group").orElse("").forGetter(recipe -> recipe.group),
+                    Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.ingredients),
+                    ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
+                    Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(recipe -> recipe.experience),
+                    Codec.INT.optionalFieldOf("glassblowingTime", 100).forGetter(recipe -> recipe.glassblowingTime)
+            ).apply(instance, GlassblowingRecipe::new)
+    );
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, GlassblowingRecipe> STREAM_CODEC =
+            StreamCodec.composite(
+                    Recipe.CommonInfo.STREAM_CODEC,
+                    recipe -> recipe.commonInfo,
+                    ByteBufCodecs.STRING_UTF8,
+                    recipe -> recipe.group,
+                    Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()),
+                    recipe -> recipe.ingredients,
+                    ItemStackTemplate.STREAM_CODEC,
+                    recipe -> recipe.result,
+                    ByteBufCodecs.FLOAT,
+                    recipe -> recipe.experience,
+                    ByteBufCodecs.VAR_INT,
+                    recipe -> recipe.glassblowingTime,
+                    GlassblowingRecipe::new
+            );
+
+    public static final RecipeSerializer<@NotNull GlassblowingRecipe> SERIALIZER =
+            new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+
+    public GlassblowingRecipe(Recipe.CommonInfo commonInfo, String group,
+                              List<Ingredient> ingredients, ItemStackTemplate result,
+                              float experience, int glassblowingTime) {
+        this.commonInfo = commonInfo;
         this.group = group;
-        this.tab = tab;
         this.ingredients = ingredients;
         this.result = result;
         this.experience = experience;
         this.glassblowingTime = glassblowingTime;
     }
 
-    @Override
-    public @NotNull ResourceLocation getId() {
-        return this.id;
-    }
-
-    @Override
-    public @NotNull String getGroup() {
-        return this.group;
-    }
-
-    @Nullable
-    public GlassblowingRecipeBookTab getRecipeBookTab() {
-        return this.tab;
-    }
-
-    @Override
-    public @NotNull NonNullList<Ingredient> getIngredients() {
+    /**
+     * @noinspection unused
+     */
+    public @NotNull List<Ingredient> getIngredients() {
         return this.ingredients;
     }
 
-    @Override
-    public @NotNull ItemStack getResultItem(@NotNull RegistryAccess registryAccess) {
-        return this.result;
-    }
-
-    @Override
-    public @NotNull ItemStack assemble(@NotNull RecipeWrapper inventory, @NotNull RegistryAccess registryAccess) {
-        return this.result.copy();
+    public @NotNull ItemStack getResultItem() {
+        return this.result.create();
     }
 
     public float getExperience() {
@@ -82,125 +90,90 @@ public class GlassblowingRecipe implements Recipe<RecipeWrapper> {
     }
 
     @Override
-    public boolean matches(@NotNull RecipeWrapper inventory, @NotNull Level level) {
-        java.util.List<ItemStack> inputs = new java.util.ArrayList<>();
+    public @NotNull String group() {
+        return this.group;
+    }
+
+    @Override
+    public boolean showNotification() {
+        return this.commonInfo.showNotification();
+    }
+
+    @Override
+    public boolean matches(@NotNull RecipeInput input, @NotNull Level level) {
+        List<ItemStack> inputs = new ArrayList<>();
         int i = 0;
 
-        for (int j = 0; j < INPUT_SLOTS; ++j) {
-            ItemStack stack = inventory.getItem(j);
+        for (int j = 0; j < Math.min(INPUT_SLOTS, input.size()); ++j) {
+            ItemStack stack = input.getItem(j);
             if (!stack.isEmpty()) {
                 ++i;
                 inputs.add(stack);
             }
         }
-        return i == this.ingredients.size() && net.minecraftforge.common.util.RecipeMatcher.findMatches(inputs, this.ingredients) != null;
+
+        return i == this.ingredients.size()
+                && matchesIngredients(inputs, 0, new boolean[inputs.size()]);
+    }
+
+    private boolean matchesIngredients(List<ItemStack> inputs, int ingredientIndex, boolean[] used) {
+        if (ingredientIndex == this.ingredients.size()) {
+            return true;
+        }
+
+        Ingredient ingredient = this.ingredients.get(ingredientIndex);
+
+        for (int slot = 0; slot < inputs.size(); ++slot) {
+            if (!used[slot] && ingredient.test(inputs.get(slot))) {
+                used[slot] = true;
+
+                if (matchesIngredients(inputs, ingredientIndex + 1, used)) {
+                    return true;
+                }
+
+                used[slot] = false;
+            }
+        }
+
+        return false;
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= this.ingredients.size();
+    public @NotNull ItemStack assemble(@NotNull RecipeInput input) {
+        return this.result.create();
     }
 
+    /** @noinspection NullableProblems */
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
-        return Serializer.INSTANCE;
+    public @NotNull RecipeSerializer<? extends Recipe<@NotNull RecipeInput>> getSerializer() {
+        return SERIALIZER;
     }
 
+    /** @noinspection NullableProblems */
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<? extends Recipe<@NotNull RecipeInput>> getType() {
         return Type.INSTANCE;
     }
 
     @Override
-    public @NotNull ItemStack getToastSymbol() {
-        return new ItemStack(ModBlocks.GLASS_KILN_BLOCK.get());
+    public @NotNull PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
-    public static class Type implements RecipeType<GlassblowingRecipe> {
-        public static final Type INSTANCE = new Type();
+    @Override
+    public @NotNull RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    public static class Type {
+        public static final RecipeType<@NotNull GlassblowingRecipe> INSTANCE =
+                RecipeType.simple(Identifier.fromNamespaceAndPath(MODID, "glassblowing"));
+
         @SuppressWarnings("unused")
         public static final String ID = "glassblowing";
 
+        /** @noinspection unused */
         private Type() {
-        }
-    }
-
-    public static class Serializer implements RecipeSerializer<GlassblowingRecipe> {
-        public static final Serializer INSTANCE = new Serializer();
-        @SuppressWarnings("unused")
-        public static final ResourceLocation ID = new ResourceLocation(MODID, "glassblowing");
-
-        public Serializer() {
-        }
-
-        private static NonNullList<Ingredient> readIngredients(JsonArray json) {
-            NonNullList<Ingredient> inputs = NonNullList.create();
-
-            for (int i = 0; i < json.size(); ++i) {
-                Ingredient ingredient = Ingredient.fromJson(json.get(i));
-                if (!ingredient.isEmpty()) {
-                    inputs.add(ingredient);
-                }
-            }
-
-            return inputs;
-        }
-
-        @Override
-        public @NotNull GlassblowingRecipe fromJson(@NotNull ResourceLocation id, @NotNull JsonObject json) {
-            final String group = GsonHelper.getAsString(json, "group", "");
-            final NonNullList<Ingredient> inputs = readIngredients(GsonHelper.getAsJsonArray(json, "ingredients"));
-            if (inputs.isEmpty()) {
-                throw new JsonParseException("No ingredients for glassblowing recipe");
-            }
-            else if (inputs.size() > GlassblowingRecipe.INPUT_SLOTS) {
-                throw new JsonParseException("Too many ingredients for glassblowing recipe! The max is " + GlassblowingRecipe.INPUT_SLOTS);
-            }
-            else {
-                final String tabKey = GsonHelper.getAsString(json, "recipe_book_tab", null);
-                final GlassblowingRecipeBookTab tab = GlassblowingRecipeBookTab.findByName(tabKey);
-                if (tabKey != null && tab == null) {
-                    TodeVillagers.LOGGER.warn("Optional field 'recipe_book_tab' does not match any valid tab. If defined, must be one of the following: {}", EnumSet.allOf(GlassblowingRecipeBookTab.class));
-                }
-                ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
-                final float experience = GsonHelper.getAsFloat(json, "experience", 0.0F);
-                final int glassblowingTime = GsonHelper.getAsInt(json, "glassblowingTime", 100);
-                return new GlassblowingRecipe(id, group, tab, inputs, result, experience, glassblowingTime);
-            }
-        }
-
-        @Nullable
-        @Override
-        public GlassblowingRecipe fromNetwork(@NotNull ResourceLocation id, @NotNull FriendlyByteBuf buf) {
-            String group = buf.readUtf();
-            GlassblowingRecipeBookTab tab = GlassblowingRecipeBookTab.findByName(buf.readUtf());
-            int i = buf.readVarInt();
-            NonNullList<Ingredient> inputs = NonNullList.withSize(i, Ingredient.EMPTY);
-
-            //noinspection Java8ListReplaceAll
-            for (int j = 0; j < inputs.size(); ++j) {
-                inputs.set(j, Ingredient.fromNetwork(buf));
-            }
-
-            ItemStack result = buf.readItem();
-            float experience = buf.readFloat();
-            int glassblowingTime = buf.readVarInt();
-            return new GlassblowingRecipe(id, group, tab, inputs, result, experience, glassblowingTime);
-        }
-
-        @Override
-        public void toNetwork(@NotNull FriendlyByteBuf buf, @NotNull GlassblowingRecipe recipe) {
-            buf.writeUtf(recipe.group);
-            buf.writeUtf(recipe.tab != null ? recipe.tab.toString() : "");
-            buf.writeVarInt(recipe.ingredients.size());
-
-            for (Ingredient ingredient : recipe.ingredients) {
-                ingredient.toNetwork(buf);
-            }
-
-            buf.writeItem(recipe.result);
-            buf.writeFloat(recipe.experience);
-            buf.writeVarInt(recipe.glassblowingTime);
         }
     }
 }

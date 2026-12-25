@@ -5,16 +5,14 @@ import com.github.warrentode.todevillagers.item.ModItems;
 import com.github.warrentode.todevillagers.utils.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.references.BlockItemIds;
+import net.minecraft.references.ItemIds;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraft.tags.TagEntry;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -22,8 +20,8 @@ import java.util.concurrent.CompletableFuture;
 import static com.github.warrentode.todevillagers.TodeVillagers.MODID;
 
 public class ItemTagsGen extends ItemTagsProvider {
-    public ItemTagsGen(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, CompletableFuture<TagLookup<Block>> blockTagProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, provider, blockTagProvider, MODID, existingFileHelper);
+    public ItemTagsGen(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider, MODID);
     }
 
     @Override
@@ -33,62 +31,60 @@ public class ItemTagsGen extends ItemTagsProvider {
 
     private void registerModTags() {
         tag(ModTags.Items.COOKIES)
-                .add(Items.COOKIE);
+                .add(ItemIds.COOKIE);
         tag(ModTags.Items.CAKES)
-                .add(Items.CAKE);
+                .add(BlockItemIds.CAKE.item());
         tag(ModTags.Items.PIES)
-                .add(Items.PUMPKIN_PIE);
+                .add(ItemIds.PUMPKIN_PIE);
+        tag(Tags.Items.MUSIC_DISCS)
+                .add(ModItems.CHAKRA_DREAM_MUSIC_DISC.key());
         tag(ModTags.Items.JAR_ITEMS)
-                .add(ModItems.CERAMIC_CHIP.get())
-                .add(Items.HEART_OF_THE_SEA)
-                .add(Items.ENDER_PEARL)
-                .add(Items.ENDER_EYE)
-                .add(Items.DRAGON_BREATH)
-                .add(Items.LINGERING_POTION)
-                .add(Items.SPLASH_POTION)
-                .add(Items.POTION)
-                .add(Items.EXPERIENCE_BOTTLE)
-                .add(Items.HONEY_BOTTLE)
-                .add(Items.GLASS_BOTTLE)
-                .add(Items.BOWL)
-                .add(Items.SUGAR)
-                .addTag(Tags.Items.STRING)
+                .add(ModItems.CERAMIC_CHIP.key())
+                .add(ItemIds.HEART_OF_THE_SEA)
+                .add(ItemIds.ENDER_PEARL)
+                .add(ItemIds.ENDER_EYE)
+                .add(ItemIds.DRAGON_BREATH)
+                .add(ItemIds.LINGERING_POTION)
+                .add(ItemIds.SPLASH_POTION)
+                .add(ItemIds.POTION)
+                .add(ItemIds.EXPERIENCE_BOTTLE)
+                .add(ItemIds.HONEY_BOTTLE)
+                .add(ItemIds.GLASS_BOTTLE)
+                .add(ItemIds.BOWL)
+                .add(ItemIds.SUGAR)
+                .addTag(Tags.Items.STRINGS)
                 .addTag(Tags.Items.DYES)
-                .addTag(Tags.Items.SLIMEBALLS)
+                .addTag(Tags.Items.SLIME_BALLS)
                 .addTag(Tags.Items.SEEDS)
                 .addTag(Tags.Items.RODS)
                 .addTag(Tags.Items.RAW_MATERIALS)
                 .addTag(Tags.Items.NETHER_STARS)
                 .addTag(Tags.Items.MUSHROOMS)
-                .addTag(Tags.Items.GUNPOWDER)
+                .addTag(Tags.Items.GUNPOWDERS)
                 .addTag(Tags.Items.EGGS)
                 .addTag(Tags.Items.BONES)
                 .addTag(Tags.Items.GEMS)
                 .addTag(Tags.Items.NUGGETS)
                 .addTag(Tags.Items.DUSTS)
                 .addTag(Tags.Items.DYES)
-                .addTag(ItemTags.MUSIC_DISCS)
-                .addOptionalTag(Objects.requireNonNull(ResourceLocation.tryParse("todecoins:tip_jar_items")));
+                .addTag(Tags.Items.MUSIC_DISCS)
+                .add(TagEntry.optionalElement(Objects.requireNonNull(Identifier.tryParse("todecoins:tip_jar_items"))));
         tag(ModTags.Items.VASE_PLANTS)
-                .add(Items.BAMBOO)
-                .add(Blocks.DEAD_BUSH.asItem())
-                .add(Blocks.SWEET_BERRY_BUSH.asItem())
-                .add(Items.CRIMSON_FUNGUS)
-                .add(Items.WARPED_FUNGUS)
-                .add(Items.RED_MUSHROOM)
-                .add(Items.BROWN_MUSHROOM)
-                .add(Items.LARGE_FERN)
-                .add(Items.FERN)
+                .add(BlockItemIds.FIREFLY_BUSH.item())
+                .add(BlockItemIds.RED_SHRUB.item())
+                .add(BlockItemIds.BAMBOO.item())
+                .add(BlockItemIds.DEAD_BUSH.item())
+                .add(BlockItemIds.SWEET_BERRY_CROP.item())
+                .add(BlockItemIds.CRIMSON_FUNGUS.item())
+                .add(BlockItemIds.WARPED_FUNGUS.item())
+                .add(BlockItemIds.RED_MUSHROOM.item())
+                .add(BlockItemIds.BROWN_MUSHROOM.item())
+                .add(BlockItemIds.LARGE_FERN.item())
+                .add(BlockItemIds.FERN.item())
                 .addTag(ItemTags.SAPLINGS)
-                .addTag(ItemTags.FLOWERS);
+                .addTag(Tags.BlockItems.FLOWERS.item());
         tag(ModTags.Items.BUCKET_REMAINDERS)
-                .add(Items.TROPICAL_FISH_BUCKET)
-                .add(Items.SALMON_BUCKET)
-                .add(Items.PUFFERFISH_BUCKET)
-                .add(Items.COD_BUCKET)
-                .add(Items.AXOLOTL_BUCKET)
-                .add(Items.POWDER_SNOW_BUCKET)
-                .add(Items.WATER_BUCKET);
+                .addTag(Tags.Items.BUCKETS);
         tag(ModTags.Items.MATCHING_ITEM_REMAINDERS)
                 .addTag(ModTags.Items.TOOLS_CHISELS)
                 .addTag(ModTags.Items.TOOLS_KNIVES)
@@ -96,142 +92,125 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(ModTags.Items.TOOLS_KNIVES)
                 .addTag(ModTags.Items.STONE_TIER_KNIVES);
         tag(ModTags.Items.STONE_TIER_KNIVES)
-                .add(ModItems.KNIFE_CERAMIC.get());
+                .add(ModItems.KNIFE_CERAMIC.key());
         tag(ModTags.Items.TOOLS_CHISELS)
                 .addTag(ModTags.Items.IRON_TIER_CHISELS);
         tag(ModTags.Items.IRON_TIER_CHISELS)
-                .add(ModItems.CHISEL_IRON.get());
+                .add(ModItems.CHISEL_IRON.key());
+        tag(ModTags.Items.CERAMIC_REPAIRABLE)
+                .add(ItemIds.BRICK);
         tag(ModTags.Items.BOTTLE_REMAINDERS)
-                .add(Items.EXPERIENCE_BOTTLE)
-                .add(Items.LINGERING_POTION)
-                .add(Items.SPLASH_POTION)
-                .add(Items.POTION);
+                .add(ItemIds.EXPERIENCE_BOTTLE)
+                .add(ItemIds.LINGERING_POTION)
+                .add(ItemIds.SPLASH_POTION)
+                .add(ItemIds.POTION);
         tag(ModTags.Items.BOWL_REMAINDERS)
                 .addTag(ModTags.Items.SOUPS);
         tag(ModTags.Items.SOUPS)
-                .add(Items.SUSPICIOUS_STEW)
-                .add(Items.BEETROOT_SOUP)
-                .add(Items.MUSHROOM_STEW)
-                .add(Items.RABBIT_STEW);
+                .add(ItemIds.SUSPICIOUS_STEW)
+                .add(ItemIds.BEETROOT_SOUP)
+                .add(ItemIds.MUSHROOM_STEW)
+                .add(ItemIds.RABBIT_STEW);
         tag(ModTags.Items.GLASSBLOWER_TOOLS)
-                .add(ModItems.MARVER.get())
-                .add(ModItems.GLASSBLOWING_PIPE.get())
-                .add(ModItems.GLASSBLOWER_SHEARS.get());
-        tag(ModTags.Items.GLASS)
-                .addTag(ModTags.Items.GLASS_COLORLESS)
-                .addTag(ModTags.Items.GLASS_SILICA)
-                .addTag(ModTags.Items.GLASS_TINTED)
-                .addTag(ModTags.Items.STAINED_GLASS)
-                .addTag(ModTags.Items.GLASS_INFUSED)
-                .addTag(ModTags.Items.GLASS_REINFORCED)
-                .addTag(ModTags.Items.GLASS_GLOWING)
-                .addTag(ModTags.Items.GLASS_SHIFTING);
-        tag(Tags.Items.GLASS_COLORLESS)
-                .add(ModBlocks.REDSTONE_INFUSED_GLASS.get().asItem())
-                .add(ModBlocks.REINFORCED_GLASS.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS.get().asItem());
-        tag(Tags.Items.GLASS_SILICA)
-                .add(ModBlocks.REDSTONE_INFUSED_GLASS.get().asItem())
-                .add(ModBlocks.REINFORCED_GLASS.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS.get().asItem())
-                .add(Blocks.TINTED_GLASS.asItem());
-        tag(ModTags.Items.GLASS_TINTED)
-                .add(Blocks.TINTED_GLASS.asItem());
-        tag(ModTags.Items.GLASS_INFUSED)
-                .add(ModBlocks.REDSTONE_INFUSED_GLASS.get().asItem());
-        tag(ModTags.Items.GLASS_REINFORCED)
-                .add(ModBlocks.REINFORCED_GLASS.get().asItem());
-        tag(ModTags.Items.GLASS_GLOWING)
-                .add(ModBlocks.GLOWING_GLASS.get().asItem());
-        tag(ModTags.Items.GLASS_SHIFTING)
-                .add(ModBlocks.SHIFTING_GLASS.get().asItem());
+                .add(ModItems.MARVER.key())
+                .add(ModItems.GLASSBLOWING_PIPE.key())
+                .add(ModItems.GLASSBLOWER_SHEARS.key());
+
+        tag(ModTags.Items.GLASS_BLOCKS)
+                .addTag(Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
+                .addTag(Tags.BlockItems.GLASS_BLOCKS_TINTED.item())
+                .addTag(ModTags.Items.STAINED_GLASS_BLOCKS)
+                .add(ModItems.getKey(ModBlocks.REDSTONE_INFUSED_GLASS.asItem()))
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS.get().asItem()));
+        tag(ModTags.Items.STAINED_GLASS_BLOCKS)
+                .add(BlockItemIds.STAINED_GLASS.black().item())
+                .add(BlockItemIds.STAINED_GLASS.blue().item())
+                .add(BlockItemIds.STAINED_GLASS.brown().item())
+                .add(BlockItemIds.STAINED_GLASS.cyan().item())
+                .add(BlockItemIds.STAINED_GLASS.gray().item())
+                .add(BlockItemIds.STAINED_GLASS.green().item())
+                .add(BlockItemIds.STAINED_GLASS.lightBlue().item())
+                .add(BlockItemIds.STAINED_GLASS.lightGray().item())
+                .add(BlockItemIds.STAINED_GLASS.lime().item())
+                .add(BlockItemIds.STAINED_GLASS.magenta().item())
+                .add(BlockItemIds.STAINED_GLASS.orange().item())
+                .add(BlockItemIds.STAINED_GLASS.pink().item())
+                .add(BlockItemIds.STAINED_GLASS.purple().item())
+                .add(BlockItemIds.STAINED_GLASS.red().item())
+                .add(BlockItemIds.STAINED_GLASS.white().item())
+                .add(BlockItemIds.STAINED_GLASS.yellow().item());
         tag(ModTags.Items.GLASS_PANES)
-                .addTag(ModTags.Items.GLASS_PANES_COLORLESS)
-                .addTag(ModTags.Items.GLASS_PANES_SILICA)
+                .addTag(Tags.BlockItems.GLASS_PANES_COLORLESS.item())
                 .addTag(ModTags.Items.GLASS_PANES_TINTED)
                 .addTag(ModTags.Items.STAINED_GLASS_PANES)
-                .addTag(ModTags.Items.GLASS_PANES_REINFORCED)
-                .addTag(ModTags.Items.GLASS_PANES_GLOWING)
-                .addTag(ModTags.Items.GLASS_PANES_SHIFTING);
-        tag(ModTags.Items.GLASS_PANES_COLORLESS)
-                .add(ModBlocks.REINFORCED_GLASS_PANE.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_PANE.get().asItem());
-        tag(ModTags.Items.GLASS_PANES_SILICA)
-                .add(ModBlocks.REINFORCED_GLASS_PANE.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_PANE.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_PANE.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_PANE.get().asItem());
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_PANE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_PANE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_PANE.get().asItem()));
+        tag(ModTags.Items.STAINED_GLASS_PANES)
+                .add(BlockItemIds.STAINED_GLASS_PANE.black().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.blue().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.brown().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.cyan().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.gray().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.green().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.lightBlue().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.lightGray().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.lime().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.magenta().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.orange().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.pink().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.purple().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.red().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.white().item())
+                .add(BlockItemIds.STAINED_GLASS_PANE.yellow().item());
         tag(ModTags.Items.GLASS_PANES_TINTED)
-                .add(ModBlocks.TINTED_GLASS_PANE.get().asItem());
-        tag(ModTags.Items.GLASS_PANES_REINFORCED)
-                .add(ModBlocks.REINFORCED_GLASS_PANE.get().asItem());
-        tag(ModTags.Items.GLASS_PANES_GLOWING)
-                .add(ModBlocks.GLOWING_GLASS_PANE.get().asItem());
-        tag(ModTags.Items.GLASS_PANES_SHIFTING)
-                .add(ModBlocks.SHIFTING_GLASS_PANE.get().asItem());
-        tag(ModTags.Items.GLASS_BUTTONS)
-                .add(ModBlocks.REINFORCED_GLASS_BUTTON.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_BUTTON.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_BUTTON.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_BUTTON.get().asItem());
-        tag(ModTags.Items.GLASS_DOORS)
-                .add(ModBlocks.REINFORCED_GLASS_DOOR.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_DOOR.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_DOOR.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_DOOR.get().asItem());
-        tag(ModTags.Items.GLASS_FENCE_GATES)
-                .add(ModBlocks.REINFORCED_GLASS_FENCE_GATE.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_FENCE_GATE.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_FENCE_GATE.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_FENCE_GATE.get().asItem());
-        tag(ModTags.Items.GLASS_FENCES)
-                .add(ModBlocks.REINFORCED_GLASS_FENCE.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_FENCE.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_FENCE.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_FENCE.get().asItem());
-        tag(ModTags.Items.GLASS_PRESSURE_PLATES)
-                .add(ModBlocks.REINFORCED_GLASS_PRESSURE_PLATE.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_PRESSURE_PLATE.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_PRESSURE_PLATE.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_PRESSURE_PLATE.get().asItem());
-        tag(ModTags.Items.GLASS_SLABS)
-                .add(ModBlocks.REINFORCED_GLASS_SLAB.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_SLAB.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_SLAB.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_SLAB.get().asItem());
-        tag(ModTags.Items.GLASS_STAIRS)
-                .add(ModBlocks.REINFORCED_GLASS_STAIRS.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_STAIRS.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_STAIRS.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_STAIRS.get().asItem());
-        tag(ModTags.Items.GLASS_TRAPDOORS)
-                .add(ModBlocks.REINFORCED_GLASS_TRAPDOOR.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_TRAPDOOR.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_TRAPDOOR.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_TRAPDOOR.get().asItem());
-        tag(ModTags.Items.GLASS_WALLS)
-                .add(ModBlocks.REINFORCED_GLASS_WALL.get().asItem())
-                .add(ModBlocks.GLOWING_GLASS_WALL.get().asItem())
-                .add(ModBlocks.SHIFTING_GLASS_WALL.get().asItem())
-                .add(ModBlocks.TINTED_GLASS_WALL.get().asItem());
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_PANE.get().asItem()));
 
-        tag(ModTags.Items.SAND)
-                .addTag(ModTags.Items.SAND_COLORLESS)
-                .addTag(ModTags.Items.SAND_RED)
-                .addTag(ModTags.Items.SAND_ORANGE)
-                .addTag(ModTags.Items.SAND_BLACK)
-                .addTag(ModTags.Items.SAND_WHITE);
-        tag(ModTags.Items.SAND_COLORLESS)
-                .add(Items.SAND)
-                .addOptional(Objects.requireNonNull(ResourceLocation.tryParse("biomesoplenty:origin_sand")));
-        tag(ModTags.Items.SAND_RED)
-                .add(Items.RED_SAND);
-        tag(ModTags.Items.SAND_ORANGE)
-                .addOptional(Objects.requireNonNull(ResourceLocation.tryParse("biomesoplenty:orange_sand")));
-        tag(ModTags.Items.SAND_BLACK)
-                .addOptional(Objects.requireNonNull(ResourceLocation.tryParse("biomesoplenty:black_sand")));
-        tag(ModTags.Items.SAND_WHITE)
-                .addOptional(Objects.requireNonNull(ResourceLocation.tryParse("biomesoplenty:white_sand")));
+        tag(ModTags.Items.GLASS_BUTTONS)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_BUTTON.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_BUTTON.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_BUTTON.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_BUTTON.get().asItem()));
+        tag(ModTags.Items.GLASS_DOORS)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_DOOR.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_DOOR.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_DOOR.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_DOOR.get().asItem()));
+        tag(ModTags.Items.GLASS_FENCE_GATES)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_FENCE_GATE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_FENCE_GATE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_FENCE_GATE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_FENCE_GATE.get().asItem()));
+        tag(ModTags.Items.GLASS_FENCES)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_FENCE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_FENCE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_FENCE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_FENCE.get().asItem()));
+        tag(ModTags.Items.GLASS_PRESSURE_PLATES)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_PRESSURE_PLATE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_PRESSURE_PLATE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_PRESSURE_PLATE.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_PRESSURE_PLATE.get().asItem()));
+        tag(ModTags.Items.GLASS_SLABS)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_SLAB.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_SLAB.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_SLAB.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_SLAB.get().asItem()));
+        tag(ModTags.Items.GLASS_STAIRS)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_STAIRS.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_STAIRS.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_STAIRS.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_STAIRS.get().asItem()));
+        tag(ModTags.Items.GLASS_TRAPDOORS)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_TRAPDOOR.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_TRAPDOOR.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_TRAPDOOR.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_TRAPDOOR.get().asItem()));
+        tag(ModTags.Items.GLASS_WALLS)
+                .add(ModItems.getKey(ModBlocks.REINFORCED_GLASS_WALL.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.GLOWING_GLASS_WALL.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.SHIFTING_GLASS_WALL.get().asItem()))
+                .add(ModItems.getKey(ModBlocks.TINTED_GLASS_WALL.get().asItem()));
     }
 }

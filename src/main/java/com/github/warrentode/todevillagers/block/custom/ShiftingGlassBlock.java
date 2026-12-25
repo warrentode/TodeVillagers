@@ -1,8 +1,8 @@
 package com.github.warrentode.todevillagers.block.custom;
 
-import net.minecraft.world.level.block.AbstractGlassBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 
-public class ShiftingGlassBlock extends AbstractGlassBlock {
+public class ShiftingGlassBlock extends TransparentBlock {
     public ShiftingGlassBlock(Properties pProperties) {
         super(pProperties);
     }

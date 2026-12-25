@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "count": 1,
-  "ingredient": {
-    "item": "todevillagers:jar_glass_black"
-  },
-  "result": "todevillagers:crushed_glass"
-}

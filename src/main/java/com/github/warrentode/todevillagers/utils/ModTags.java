@@ -1,117 +1,98 @@
 package com.github.warrentode.todevillagers.utils;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.trading.VillagerTrade;
+import org.jetbrains.annotations.NotNull;
 
 import static com.github.warrentode.todevillagers.TodeVillagers.MODID;
 
 public class ModTags {
 
-    public static class Blocks {
-        public static final TagKey<Block> GLASS = forgeBlockTag("glass");
-        public static final TagKey<Block> GLASS_COLORLESS = forgeBlockTag("glass/colorless");
-        public static final TagKey<Block> GLASS_SILICA = forgeBlockTag("glass/silica");
-        public static final TagKey<Block> GLASS_TINTED = forgeBlockTag("glass/tinted");
-        public static final TagKey<Block> STAINED_GLASS = forgeBlockTag("stained_glass");
-        public static final TagKey<Block> GLASS_INFUSED = modBlockTag("glass/infused");
-        public static final TagKey<Block> GLASS_REINFORCED = modBlockTag("glass/reinforced");
-        public static final TagKey<Block> GLASS_GLOWING = modBlockTag("glass/glowing");
-        public static final TagKey<Block> GLASS_SHIFTING = modBlockTag("glass/shifting");
-        public static final TagKey<Block> GLASS_BUTTONS = modBlockTag("glass_buttons");
-        public static final TagKey<Block> GLASS_DOORS = modBlockTag("glass_doors");
-        public static final TagKey<Block> GLASS_FENCE_GATES = modBlockTag("glass_fence_gates");
-        public static final TagKey<Block> GLASS_FENCES = modBlockTag("glass_fences");
-        public static final TagKey<Block> GLASS_PANES = forgeBlockTag("glass_panes");
-        public static final TagKey<Block> GLASS_PANES_COLORLESS = forgeBlockTag("glass_panes/colorless");
-        public static final TagKey<Block> GLASS_PANES_SILICA = modBlockTag("glass_panes/silica");
-        public static final TagKey<Block> GLASS_PANES_TINTED = modBlockTag("glass_panes/tinted");
-        public static final TagKey<Block> STAINED_GLASS_PANES = forgeBlockTag("stained_glass_panes");
-        public static final TagKey<Block> GLASS_PANES_REINFORCED = modBlockTag("glass_panes/reinforced");
-        public static final TagKey<Block> GLASS_PANES_GLOWING = modBlockTag("glass_panes/glowing");
-        public static final TagKey<Block> GLASS_PANES_SHIFTING = modBlockTag("glass_panes/shifting");
-        public static final TagKey<Block> GLASS_PRESSURE_PLATES = modBlockTag("glass_pressure_plates");
-        public static final TagKey<Block> GLASS_SLABS = modBlockTag("glass_slabs");
-        public static final TagKey<Block> GLASS_STAIRS = modBlockTag("glass_stairs");
-        public static final TagKey<Block> GLASS_TRAPDOORS = modBlockTag("glass_trapdoors");
-        public static final TagKey<Block> GLASS_WALLS = modBlockTag("glass_walls");
-        public static final TagKey<Block> SAND = forgeBlockTag("sand");
-        public static final TagKey<Block> SAND_COLORLESS = forgeBlockTag("sand/colorless");
-        public static final TagKey<Block> SAND_RED = forgeBlockTag("sand/red");
-        public static final TagKey<Block> SAND_ORANGE = forgeBlockTag("sand/orange");
-        public static final TagKey<Block> SAND_BLACK = forgeBlockTag("sand/black");
-        public static final TagKey<Block> SAND_WHITE = forgeBlockTag("sand/white");
+    public static class Trades {
+        public static final TagKey<VillagerTrade> DISC_JOCKEY_LEVEL_1 = createTradeTag("disc_jockey/level_1");
+        public static final TagKey<VillagerTrade> DISC_JOCKEY_LEVEL_2 = createTradeTag("disc_jockey/level_2");
+        public static final TagKey<VillagerTrade> DISC_JOCKEY_LEVEL_3 = createTradeTag("disc_jockey/level_3");
+        public static final TagKey<VillagerTrade> DISC_JOCKEY_LEVEL_4 = createTradeTag("disc_jockey/level_4");
+        public static final TagKey<VillagerTrade> DISC_JOCKEY_LEVEL_5 = createTradeTag("disc_jockey/level_5");
+
+        public static final TagKey<VillagerTrade> GLASSBLOWER_LEVEL_1 = createTradeTag("glassblower/level_1");
+        public static final TagKey<VillagerTrade> GLASSBLOWER_LEVEL_2 = createTradeTag("glassblower/level_2");
+        public static final TagKey<VillagerTrade> GLASSBLOWER_LEVEL_3 = createTradeTag("glassblower/level_3");
+        public static final TagKey<VillagerTrade> GLASSBLOWER_LEVEL_4 = createTradeTag("glassblower/level_4");
+        public static final TagKey<VillagerTrade> GLASSBLOWER_LEVEL_5 = createTradeTag("glassblower/level_5");
+
+        public static final TagKey<VillagerTrade> RETIRED_TRADER_LEVEL_1 = createTradeTag("retired_trader/level_1");
+        public static final TagKey<VillagerTrade> RETIRED_TRADER_LEVEL_2 = createTradeTag("retired_trader/level_2");
+        public static final TagKey<VillagerTrade> RETIRED_TRADER_LEVEL_3 = createTradeTag("retired_trader/level_3");
+        public static final TagKey<VillagerTrade> RETIRED_TRADER_LEVEL_4 = createTradeTag("retired_trader/level_4");
+        public static final TagKey<VillagerTrade> RETIRED_TRADER_LEVEL_5 = createTradeTag("retired_trader/level_5");
+
+        public static final TagKey<VillagerTrade> POTTER_LEVEL_1 = createTradeTag("potter/level_1");
+        public static final TagKey<VillagerTrade> POTTER_LEVEL_2 = createTradeTag("potter/level_2");
+        public static final TagKey<VillagerTrade> POTTER_LEVEL_3 = createTradeTag("potter/level_3");
+        public static final TagKey<VillagerTrade> POTTER_LEVEL_4 = createTradeTag("potter/level_4");
+        public static final TagKey<VillagerTrade> POTTER_LEVEL_5 = createTradeTag("potter/level_5");
+
+        public static final TagKey<VillagerTrade> BAKER_LEVEL_1 = createTradeTag("baker/level_1");
+        public static final TagKey<VillagerTrade> BAKER_LEVEL_2 = createTradeTag("baker/level_2");
+        public static final TagKey<VillagerTrade> BAKER_LEVEL_3 = createTradeTag("baker/level_3");
+        public static final TagKey<VillagerTrade> BAKER_LEVEL_4 = createTradeTag("baker/level_4");
+        public static final TagKey<VillagerTrade> BAKER_LEVEL_5 = createTradeTag("baker/level_5");
     }
 
     public static class Items {
-        public static final TagKey<Item> BUCKET_REMAINDERS = forgeItemTag("bucket_remainders");
-        public static final TagKey<Item> BOWL_REMAINDERS = forgeItemTag("bowl_remainders");
-        public static final TagKey<Item> BOTTLE_REMAINDERS = forgeItemTag("bottle_remainders");
-        public static final TagKey<Item> MATCHING_ITEM_REMAINDERS = forgeItemTag("matching_item_remainders");
+        public static final TagKey<Item> BUCKET_REMAINDERS = modItemTag("bucket_remainders");
+        public static final TagKey<Item> BOWL_REMAINDERS = modItemTag("bowl_remainders");
+        public static final TagKey<Item> BOTTLE_REMAINDERS = modItemTag("bottle_remainders");
+        public static final TagKey<Item> MATCHING_ITEM_REMAINDERS = modItemTag("matching_item_remainders");
 
         public static final TagKey<Item> VASE_PLANTS = modItemTag("vase_plants");
         public static final TagKey<Item> JAR_ITEMS = modItemTag("jar_items");
-        public static final TagKey<Item> COOKIES = forgeItemTag("cookies");
-        public static final TagKey<Item> CAKES = forgeItemTag("cakes");
-        public static final TagKey<Item> PIES = forgeItemTag("pies");
+        public static final TagKey<Item> COOKIES = modItemTag("cookies");
+        public static final TagKey<Item> CAKES = modItemTag("cakes");
+        public static final TagKey<Item> PIES = modItemTag("pies");
 
-        public static final TagKey<Item> TOOLS_KNIVES = forgeItemTag("tools/knives");
-        public static final TagKey<Item> STONE_TIER_KNIVES = forgeItemTag("tools/stone/knives");
-        public static final TagKey<Item> TOOLS_CHISELS = forgeItemTag("tools/chisels");
-        public static final TagKey<Item> IRON_TIER_CHISELS = forgeItemTag("tools/iron/chisels");
+        public static final TagKey<Item> TOOLS_KNIVES = modItemTag("tools/knives");
+        public static final TagKey<Item> STONE_TIER_KNIVES = modItemTag("tools/stone/knives");
+        public static final TagKey<Item> TOOLS_CHISELS = modItemTag("tools/chisels");
+        public static final TagKey<Item> IRON_TIER_CHISELS = modItemTag("tools/iron/chisels");
+        public static final TagKey<Item> CERAMIC_REPAIRABLE = modItemTag("ceramic_repairable");
 
         public static final TagKey<Item> GLASSBLOWER_TOOLS = modItemTag("glassblower_tools");
-        public static final TagKey<Item> GLASS = forgeItemTag("glass");
-        public static final TagKey<Item> GLASS_COLORLESS = forgeItemTag("glass/colorless");
-        public static final TagKey<Item> GLASS_SILICA = forgeItemTag("glass/silica");
-        public static final TagKey<Item> GLASS_TINTED = forgeItemTag("glass/tinted");
-        public static final TagKey<Item> STAINED_GLASS = forgeItemTag("stained_glass");
-        public static final TagKey<Item> GLASS_INFUSED = modItemTag("glass/infused");
-        public static final TagKey<Item> GLASS_REINFORCED = modItemTag("glass/reinforced");
-        public static final TagKey<Item> GLASS_GLOWING = modItemTag("glass/glowing");
-        public static final TagKey<Item> GLASS_SHIFTING = modItemTag("glass/shifting");
+
+        public static final TagKey<Item> GLASS_BLOCKS = modItemTag("glass");
+        public static final TagKey<Item> GLASS_TINTED = modItemTag("glass/tinted");
+        public static final TagKey<Item> STAINED_GLASS_BLOCKS = modItemTag("stained_glass");
+
+        public static final TagKey<Item> GLASS_PANES = modItemTag("glass_panes");
+        public static final TagKey<Item> GLASS_PANES_TINTED = modItemTag("glass_panes/tinted");
+        public static final TagKey<Item> STAINED_GLASS_PANES = modItemTag("stained_glass_panes");
+
         public static final TagKey<Item> GLASS_BUTTONS = modItemTag("glass_buttons");
         public static final TagKey<Item> GLASS_DOORS = modItemTag("glass_doors");
         public static final TagKey<Item> GLASS_FENCE_GATES = modItemTag("glass_fence_gates");
         public static final TagKey<Item> GLASS_FENCES = modItemTag("glass_fences");
-        public static final TagKey<Item> GLASS_PANES = forgeItemTag("glass_panes");
-        public static final TagKey<Item> GLASS_PANES_COLORLESS = forgeItemTag("glass_panes/colorless");
-        public static final TagKey<Item> GLASS_PANES_SILICA = modItemTag("glass_panes/silica");
-        public static final TagKey<Item> GLASS_PANES_TINTED = modItemTag("glass_panes/tinted");
-        public static final TagKey<Item> STAINED_GLASS_PANES = forgeItemTag("stained_glass_panes");
-        public static final TagKey<Item> GLASS_PANES_REINFORCED = modItemTag("glass_panes/reinforced");
-        public static final TagKey<Item> GLASS_PANES_GLOWING = modItemTag("glass_panes/glowing");
-        public static final TagKey<Item> GLASS_PANES_SHIFTING = modItemTag("glass_panes/shifting");
         public static final TagKey<Item> GLASS_PRESSURE_PLATES = modItemTag("glass_pressure_plates");
         public static final TagKey<Item> GLASS_SLABS = modItemTag("glass_slabs");
         public static final TagKey<Item> GLASS_STAIRS = modItemTag("glass_stairs");
         public static final TagKey<Item> GLASS_TRAPDOORS = modItemTag("glass_trapdoors");
         public static final TagKey<Item> GLASS_WALLS = modItemTag("glass_walls");
-        public static final TagKey<Item> SAND = forgeItemTag("sand");
-        public static final TagKey<Item> SAND_COLORLESS = forgeItemTag("sand/colorless");
-        public static final TagKey<Item> SAND_RED = forgeItemTag("sand/red");
-        public static final TagKey<Item> SAND_ORANGE = forgeItemTag("sand/orange");
-        public static final TagKey<Item> SAND_BLACK = forgeItemTag("sand/black");
-        public static final TagKey<Item> SAND_WHITE = forgeItemTag("sand/white");
-        public static final TagKey<Item> SOUPS = forgeItemTag("soups");
+
+        // old sand tags removed in favor of the vanilla BlockItemTags.SMELTS_TO_GLASS
+
+        // this is for the bowl remainders tag
+        public static final TagKey<Item> SOUPS = modItemTag("soups");
     }
 
-    private static TagKey<Block> modBlockTag(String path) {
-        return BlockTags.create(new ResourceLocation(MODID, path));
+    private static @NotNull TagKey<Item> modItemTag(String path) {
+        return ItemTags.create(Identifier.fromNamespaceAndPath(MODID, path));
     }
 
-    private static TagKey<Item> modItemTag(String path) {
-        return ItemTags.create(new ResourceLocation(MODID, path));
-    }
-
-    private static TagKey<Block> forgeBlockTag(String path) {
-        return BlockTags.create(new ResourceLocation("forge", path));
-    }
-
-    private static TagKey<Item> forgeItemTag(String path) {
-        return ItemTags.create(new ResourceLocation("forge", path));
+    private static @NotNull TagKey<VillagerTrade> createTradeTag(String path) {
+        return TagKey.create(Registries.VILLAGER_TRADE, Identifier.fromNamespaceAndPath(MODID, path));
     }
 }

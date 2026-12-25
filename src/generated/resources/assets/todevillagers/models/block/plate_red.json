@@ -1,7 +1,0 @@
-{
-  "parent": "todevillagers:block/plate_block",
-  "textures": {
-    "1": "minecraft:block/red_terracotta",
-    "particle": "minecraft:block/red_terracotta"
-  }
-}

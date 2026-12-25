@@ -4,8 +4,10 @@ import com.github.warrentode.todevillagers.utils.ModTags;
 import com.github.warrentode.todevillagers.utils.ShapeUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,12 +17,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -28,17 +30,20 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+
 public class JarBlock extends BaseEntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<@NotNull Direction> FACING = HorizontalDirectionalBlock.FACING;
 
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
@@ -58,56 +63,64 @@ public class JarBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void createBlockStateDefinition(@NotNull StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(@NotNull StateDefinition.Builder<Block, @NotNull BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
-        ItemStack heldStack = player.getItemInHand(InteractionHand.MAIN_HAND);
+    protected @NotNull InteractionResult useItemOn(@NotNull ItemStack heldStack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
 
         if (blockEntity instanceof JarBlockEntity jarBlockEntity) {
-            ItemStackHandler inventory = jarBlockEntity.getItems();
+            ItemStacksResourceHandler inventory = jarBlockEntity.getItems();
 
             if (!heldStack.isEmpty()) {
-                for (int i = 0; i < inventory.getSlots(); ++i) {
-                    ItemStack jarSlot = inventory.getStackInSlot(i);
+                for (int i = 0; i < inventory.size(); ++i) {
+                    ItemStack jarSlot = ItemUtil.getStack(inventory, i);
                     if (jarSlot.isEmpty() && heldStack.is(ModTags.Items.JAR_ITEMS)) {
                         if (jarBlockEntity.placeItems(player, heldStack)) {
-                            return InteractionResult.sidedSuccess(level.isClientSide);
+                            return InteractionResult.SUCCESS;
                         }
                     }
-                    else if (jarSlot.isEmpty() && heldStack.isEdible()) {
+                    else if (jarSlot.isEmpty() && heldStack.has(DataComponents.CONSUMABLE)) {
                         if (jarBlockEntity.placeItems(player, heldStack)) {
-                            return InteractionResult.sidedSuccess(level.isClientSide);
+                            return InteractionResult.SUCCESS;
                         }
                     }
                 }
             }
-            else {
-                for (int i = 0; i < inventory.getSlots(); ++i) {
-                    ItemStack tipJarSlot = inventory.getStackInSlot(i);
-                    if (!tipJarSlot.isEmpty()) {
-                        ItemStack tipJarStack = jarBlockEntity.removeItems();
-                        ItemStack receivedStack = new ItemStack(tipJarStack.copy().getItem());
-                        player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM);
-                        if (!player.addItem(receivedStack)) {
-                            player.drop(receivedStack, false);
-                        }
-                        return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    @Override
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult hit) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+
+        if (blockEntity instanceof JarBlockEntity jarBlockEntity) {
+            ItemStacksResourceHandler inventory = jarBlockEntity.getItems();
+
+            for (int i = 0; i < inventory.size(); ++i) {
+                ItemStack tipJarSlot = ItemUtil.getStack(inventory, i);
+                if (!tipJarSlot.isEmpty()) {
+                    ItemStack receivedStack = jarBlockEntity.removeItems();
+                    if (receivedStack.isEmpty()) {
+                        return InteractionResult.PASS;
                     }
+                    player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0F, 1.0F);
+                    if (!player.addItem(receivedStack)) {
+                        player.drop(receivedStack, false, Prediction.PREDICTED);
+                    }
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
         return InteractionResult.PASS;
     }
 
-
     @Override
     public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable LivingEntity placer, @NotNull ItemStack stack) {
-        if (stack.hasTag()) {
+        if (stack.has(DataComponents.CONTAINER)) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof JarBlockEntity jarBlockEntity) {
                 jarBlockEntity.loadFromItem(stack);
@@ -116,24 +129,21 @@ public class JarBlock extends BaseEntityBlock {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public @NotNull ItemStack getCloneItemStack(@NotNull BlockGetter getter, @NotNull BlockPos pos, @NotNull BlockState state) {
-        ItemStack stack = super.getCloneItemStack(getter, pos, state);
-        JarBlockEntity basketEntity = (JarBlockEntity) getter.getBlockEntity(pos);
-        if (basketEntity != null) {
-            CompoundTag tag = basketEntity.writeItems(new CompoundTag());
-            if (!tag.isEmpty()) {
-                stack.addTagElement("BlockEntityTag", tag);
-            }
+    public @NotNull ItemStack getCloneItemStack(@NotNull LevelReader level, @NotNull BlockPos pos, @NotNull BlockState state, boolean includeData, @NotNull Player player) {
+        ItemStack stack = super.getCloneItemStack(level, pos, state, includeData, player);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+
+        if (includeData && blockEntity instanceof JarBlockEntity jarBlockEntity) {
+            jarBlockEntity.saveToItem(stack);
         }
         return stack;
     }
 
     @Override
-    public void playerWillDestroy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Player player) {
+    public @NotNull BlockState playerWillDestroy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Player player) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof JarBlockEntity jarBlockEntity) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 ItemStack itemstack = new ItemStack(this);
                 jarBlockEntity.saveToItem(itemstack);
 
@@ -143,77 +153,68 @@ public class JarBlock extends BaseEntityBlock {
             }
             level.updateNeighbourForOutputSignal(pos, this);
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            BlockEntity blockentity = level.getBlockEntity(pos);
-            if (blockentity instanceof JarBlockEntity) {
-                level.updateNeighbourForOutputSignal(pos, this);
-            }
-            super.onRemove(state, level, pos, newState, isMoving);
+    protected void affectNeighborsAfterRemoval(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, boolean movedByPiston) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof JarBlockEntity) {
+            level.updateNeighbourForOutputSignal(pos, this);
         }
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public @NotNull List<ItemStack> getDrops(@NotNull BlockState state, @NotNull LootParams.Builder builder) {
-        List<ItemStack> drops = super.getDrops(state, builder);
+    protected @NotNull List<ItemStack> getDrops(@NotNull BlockState state, @NotNull LootParams.Builder builder) {
+        List<ItemStack> drops = new ArrayList<>(super.getDrops(state, builder));
         BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
 
         if (blockEntity instanceof JarBlockEntity jarBlockEntity) {
+            drops.removeIf(itemStack -> itemStack.getItem() == this.asItem());
+
             ItemStack stack = new ItemStack(this);
             jarBlockEntity.saveToItem(stack);
-
             drops.add(stack);
-            drops.removeIf(itemStack -> itemStack.getItem() == this.asItem());
         }
 
         return drops;
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
+    protected @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING));
+    }
+
+    @Override
+    protected @NotNull VoxelShape getCollisionShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
         return SHAPES.get(state.getValue(FACING));
     }
 
     @Nullable
-    @Override
     public BlockState getStateForPlacement(@NotNull BlockPlaceContext context) {
         return this.defaultBlockState().setValue(FACING,
                 context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
+    protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.MODEL;
     }
 
-    @SuppressWarnings("deprecation")
-    public @NotNull VoxelShape getCollisionShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
-        return SHAPES.get(state.getValue(FACING));
-    }
-
     @Override
-    @SuppressWarnings("deprecation")
-    public @NotNull BlockState rotate(@NotNull BlockState state, @NotNull Rotation rotation) {
+    protected @NotNull BlockState rotate(@NotNull BlockState state, @NotNull Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public @NotNull BlockState mirror(@NotNull BlockState state, @NotNull Mirror mirror) {
+    protected @NotNull BlockState mirror(@NotNull BlockState state, @NotNull Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+    public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new JarBlockEntity(pos, state);
     }
 }

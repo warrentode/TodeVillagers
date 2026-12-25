@@ -1,42 +1,44 @@
 package com.github.warrentode.todevillagers.datagen.recipes.builder;
 
-import com.github.warrentode.todevillagers.recipes.ModRecipes;
+import com.github.warrentode.todevillagers.recipes.remainder.RemainderShapelessRecipe;
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeUnlockAdvancementBuilder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Consumer;
+import java.util.function.Function;
 
 import static com.github.warrentode.todevillagers.TodeVillagers.MODID;
 
-
-public class RemainderShapelessRecipeBuilder {
+public class RemainderShapelessRecipeBuilder implements RecipeBuilder {
     private final RecipeCategory category;
-    private final List<Ingredient> ingredients = Lists.newArrayList();
+    private final List<Function<HolderGetter<Item>, Ingredient>> ingredients = Lists.newArrayList();
     private final Item result;
     private final int count;
     private String group = "";
-    private final Advancement.Builder advancement = Advancement.Builder.advancement();
+    private final RecipeUnlockAdvancementBuilder advancement = new RecipeUnlockAdvancementBuilder();
+    private ItemLike[] anyIngredientItems;
+    private boolean hasCriteria;
 
     private RemainderShapelessRecipeBuilder(RecipeCategory category, @NotNull ItemLike resultIn, int countIn) {
         this.result = resultIn.asItem();
@@ -49,7 +51,8 @@ public class RemainderShapelessRecipeBuilder {
     }
 
     public RemainderShapelessRecipeBuilder addIngredient(TagKey<Item> tagIn) {
-        return addIngredient(Ingredient.of(tagIn));
+        this.ingredients.add(items -> Ingredient.of(items.getOrThrow(tagIn)));
+        return this;
     }
 
     public RemainderShapelessRecipeBuilder addIngredient(ItemLike itemIn) {
@@ -57,10 +60,7 @@ public class RemainderShapelessRecipeBuilder {
     }
 
     public RemainderShapelessRecipeBuilder addIngredient(ItemLike itemIn, int quantity) {
-        for (int i = 0; i < quantity; ++i) {
-            addIngredient(Ingredient.of(itemIn));
-        }
-        return this;
+        return addIngredient(Ingredient.of(itemIn), quantity);
     }
 
     public RemainderShapelessRecipeBuilder addIngredient(Ingredient ingredientIn) {
@@ -69,13 +69,15 @@ public class RemainderShapelessRecipeBuilder {
 
     public RemainderShapelessRecipeBuilder addIngredient(Ingredient ingredientIn, int quantity) {
         for (int i = 0; i < quantity; ++i) {
-            ingredients.add(ingredientIn);
+            this.ingredients.add(items -> ingredientIn);
         }
         return this;
     }
 
-    public RemainderShapelessRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
-        advancement.addCriterion(criterionName, criterionTrigger);
+    @Override
+    public @NotNull RemainderShapelessRecipeBuilder unlockedBy(@NotNull String criterionName, @NotNull Criterion<?> criterionTrigger) {
+        this.advancement.unlockedBy(criterionName, criterionTrigger);
+        this.hasCriteria = true;
         return this;
     }
 
@@ -84,100 +86,54 @@ public class RemainderShapelessRecipeBuilder {
     }
 
     public RemainderShapelessRecipeBuilder unlockedByAnyIngredient(ItemLike... items) {
-        advancement.addCriterion("has_any_ingredient",
-                InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(items).build()));
+        this.anyIngredientItems = items;
+        this.hasCriteria = true;
         return this;
     }
 
-    public RemainderShapelessRecipeBuilder group(String groupIn) {
-        this.group = groupIn;
+    @Override
+    public @NotNull RemainderShapelessRecipeBuilder group(@Nullable String groupIn) {
+        this.group = Objects.requireNonNullElse(groupIn, "");
         return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumerIn) {
-        ResourceLocation location = ForgeRegistries.ITEMS.getKey(result);
-        assert location != null;
-        save(consumerIn, MODID + ":shapeless_remainder/" + location.getPath());
+    @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+        Identifier location = Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(result));
+        return ResourceKey.create(Registries.RECIPE,
+                Identifier.fromNamespaceAndPath(MODID, "shapeless_remainder/" + location.getPath()));
     }
 
-    public void save(Consumer<FinishedRecipe> consumerIn, String save) {
-        save(consumerIn, new ResourceLocation(save));
+    public void save(RecipeOutput output, Identifier id) {
+        this.save(output, ResourceKey.create(Registries.RECIPE, id));
     }
 
-    public void save(Consumer<FinishedRecipe> consumerIn, ResourceLocation id) {
-        if (!advancement.getCriteria().isEmpty()) {
-            advancement.parent(new ResourceLocation("recipes/root"))
-                    .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-                    .rewards(AdvancementRewards.Builder.recipe(id))
-                    .requirements(RequirementsStrategy.OR);
+    @Override
+    public void save(@NotNull RecipeOutput output, @NotNull ResourceKey<Recipe<?>> id) {
+        HolderGetter<Item> itemLookup = output.lookup(Registries.ITEM);
 
-            ResourceLocation advancementId = new ResourceLocation(id.getNamespace() + ":recipes/" + id.getPath());
-            consumerIn.accept(new Result(id, result, count, ingredients, category, group, advancement, advancementId));
-        }
-        else {
-            consumerIn.accept(new Result(id, result, count, ingredients, category, group, null, null));
-        }
-    }
-
-    public static class Result implements FinishedRecipe {
-        private final ResourceLocation id;
-        private final RecipeCategory category;
-        private final List<Ingredient> ingredients;
-        private final Item result;
-        private final int count;
-        private final String group; // NEW
-        private final Advancement.Builder advancement;
-        private final ResourceLocation advancementId;
-
-        public Result(ResourceLocation idIn, Item resultIn, int countIn, List<Ingredient> ingredientsIn,
-                      RecipeCategory categoryIn, String groupIn,
-                      @Nullable Advancement.Builder advancement, @Nullable ResourceLocation advancementId) {
-            this.id = idIn;
-            this.result = resultIn;
-            this.count = countIn;
-            this.ingredients = ingredientsIn;
-            this.category = categoryIn;
-            this.group = groupIn;
-            this.advancement = advancement;
-            this.advancementId = advancementId;
+        List<Ingredient> resolvedIngredients = Lists.newArrayList();
+        for (Function<HolderGetter<Item>, Ingredient> ingredient : this.ingredients) {
+            resolvedIngredients.add(ingredient.apply(itemLookup));
         }
 
-        @Override
-        public void serializeRecipeData(@NotNull JsonObject json) {
-            if (!group.isEmpty()) json.addProperty("group", group); // NEW
-
-            if (category != null) json.addProperty("recipe_book_category", category.toString());
-
-            JsonArray arrayIngredients = new JsonArray();
-            for (Ingredient ingredient : ingredients) arrayIngredients.add(ingredient.toJson());
-            json.add("ingredients", arrayIngredients);
-
-            JsonObject objectResult = new JsonObject();
-            objectResult.addProperty("item", Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(result)).toString());
-            if (count > 1) objectResult.addProperty("count", count);
-            json.add("result", objectResult);
+        if (this.anyIngredientItems != null) {
+            this.advancement.unlockedBy("has_any_ingredient",
+                    InventoryChangeTrigger.TriggerInstance.hasItems(
+                            ItemPredicate.Builder.item().of(itemLookup, this.anyIngredientItems).build()));
         }
 
-        @Override
-        public @NotNull ResourceLocation getId() {
-            return id;
-        }
+        RemainderShapelessRecipe recipe = new RemainderShapelessRecipe(
+                RecipeBuilder.createCraftingCommonInfo(true),
+                RecipeBuilder.createCraftingBookInfo(this.category, this.group),
+                new ItemStackTemplate(this.result, this.count),
+                resolvedIngredients
+        );
 
-        @Override
-        public @NotNull RecipeSerializer<?> getType() {
-            return ModRecipes.REMAINDER_SHAPELESS_SERIALIZER.get();
-        }
+        AdvancementHolder advancementHolder = this.hasCriteria
+                ? this.advancement.build(output, id, (String) null)
+                : null;
 
-        @Nullable
-        @Override
-        public JsonObject serializeAdvancement() {
-            return advancement != null ? advancement.serializeToJson() : null;
-        }
-
-        @Nullable
-        @Override
-        public ResourceLocation getAdvancementId() {
-            return advancementId;
-        }
+        output.accept(id, recipe, advancementHolder);
     }
 }

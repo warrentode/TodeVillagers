@@ -4,30 +4,27 @@ import com.github.warrentode.todevillagers.block.ModBlocks;
 import com.github.warrentode.todevillagers.block.custom.glasskiln.GlassKilnBlockEntity;
 import com.github.warrentode.todevillagers.block.custom.glasskiln.slots.GlassKilnFuelSlot;
 import com.github.warrentode.todevillagers.block.custom.glasskiln.slots.GlassKilnResultSlot;
-import com.github.warrentode.todevillagers.recipes.ModRecipes;
 import com.github.warrentode.todevillagers.utils.ModMenuTypes;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class GlassKilnMenu extends RecipeBookMenu<RecipeWrapper> {
+public class GlassKilnMenu extends AbstractContainerMenu {
     public static final int FUEL_SLOT = 4;
     public static final int RESULT_SLOT = 5;
     public static final int INVENTORY_SIZE = RESULT_SLOT + 1;
     public final GlassKilnBlockEntity kilnBlock;
-    public final ItemStackHandler inventory;
+    public final ItemStacksResourceHandler inventory;
     protected final Level level;
     private final ContainerData kilnBlockData;
     @SuppressWarnings("unused")
@@ -36,12 +33,16 @@ public class GlassKilnMenu extends RecipeBookMenu<RecipeWrapper> {
     public GlassKilnMenu(int id, @NotNull Inventory playerInventory, BlockEntity blockEntity, ContainerData data) {
         super(ModMenuTypes.GLASS_KILN_MENU.get(), id);
         this.kilnBlock = (GlassKilnBlockEntity) blockEntity;
-        this.inventory = ((GlassKilnBlockEntity) blockEntity).getInventory();
+        this.inventory = this.kilnBlock.getInventory();
         this.kilnBlockData = data;
         this.level = playerInventory.player.level();
         this.canInteractWithCallable = ContainerLevelAccess.create(Objects.requireNonNull(kilnBlock.getLevel()), kilnBlock.getBlockPos());
+
         /* this value must be the same as the one given for the size of the itemStackHandler within the GlassKilnBlockEntity */
-        checkContainerSize(playerInventory, 6);
+        if (this.inventory.size() != INVENTORY_SIZE) {
+            throw new IllegalArgumentException("Glass Kiln inventory has an incorrect size!");
+        }
+        checkContainerDataCount(data, 4);
 
         // Ingredient Slots - 2 Rows x 2 Columns
         int startX = 8;
@@ -55,7 +56,8 @@ public class GlassKilnMenu extends RecipeBookMenu<RecipeWrapper> {
         int totalCols = 2;
         for (int row = 0; row < totalRows; ++row) {
             for (int column = 0; column < totalCols; ++column) {
-                this.addSlot(new SlotItemHandler(inventory, (row * totalCols) + column,
+                int slot = (row * totalCols) + column;
+                this.addSlot(new ResourceHandlerSlot(inventory, inventory::set, slot,
                         inputStartX + (column * (borderSlotSize + 1)),
                         inputStartY + (row * (borderSlotSize + 1))));
             }
@@ -79,21 +81,21 @@ public class GlassKilnMenu extends RecipeBookMenu<RecipeWrapper> {
             this.addSlot(new Slot(playerInventory, column, startX + (column * borderSlotSize), 144));
         }
 
-        addDataSlots(data);
+        this.addDataSlots(data);
     }
 
-    public GlassKilnMenu(int id, Inventory inventory, @NotNull FriendlyByteBuf extraData) {
+    public GlassKilnMenu(int id, Inventory inventory, @NotNull RegistryFriendlyByteBuf extraData) {
         /* the size of the SimpleContainerData must be the same size the getCount within the GlassKilnBlockEntity container data
          * be sure to change these values when you readjust these methods to track furnace/fuel data as well  */
-        this(id, inventory, Objects.requireNonNull(inventory.player.level().getBlockEntity(extraData.readBlockPos())), new SimpleContainerData(4));
+        this(id, inventory, getBlockEntity(inventory, extraData), new SimpleContainerData(4));
     }
 
-    private static @NotNull GlassKilnBlockEntity getBlockEntity(final Inventory playerInventory, final FriendlyByteBuf data) {
+    private static @NotNull GlassKilnBlockEntity getBlockEntity(final Inventory playerInventory, final RegistryFriendlyByteBuf data) {
         Objects.requireNonNull(playerInventory, "playerInventory for Glass Kiln cannot be null");
         Objects.requireNonNull(data, "Glass Kiln data cannot be null");
         final BlockEntity blockAtPos = playerInventory.player.level().getBlockEntity(data.readBlockPos());
-        if (blockAtPos instanceof GlassKilnBlockEntity) {
-            return (GlassKilnBlockEntity) blockAtPos;
+        if (blockAtPos instanceof GlassKilnBlockEntity glassKilnBlockEntity) {
+            return glassKilnBlockEntity;
         }
         throw new IllegalStateException("Glass Kiln entity is not correct! " + blockAtPos);
     }
@@ -106,42 +108,37 @@ public class GlassKilnMenu extends RecipeBookMenu<RecipeWrapper> {
 
     @Override
     public @NotNull ItemStack quickMoveStack(@NotNull Player playerIn, int index) {
-        @SuppressWarnings("unused")
-        int fuelIndex = FUEL_SLOT;
-        int resultIndex = RESULT_SLOT;
-        int startPlayerInv = resultIndex + 1;
-        int endPlayerInv = startPlayerInv + 36;
         ItemStack slotStackCopy = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
         if (slot.hasItem()) {
             ItemStack slotStack = slot.getItem();
             slotStackCopy = slotStack.copy();
-            if (index > RESULT_SLOT) {
-                if (!moveItemStackTo(slotStackCopy, 0, RESULT_SLOT, false)) {
-                    return ItemStack.EMPTY;  // EMPTY_ITEM
-                }
-            }
-            else if (index < startPlayerInv) {
-                if (!moveItemStackTo(slotStackCopy, startPlayerInv, endPlayerInv, false)) {
+
+            if (index < INVENTORY_SIZE) {
+                if (!this.moveItemStackTo(slotStack, INVENTORY_SIZE, this.slots.size(), true)) {
                     return ItemStack.EMPTY;  // EMPTY_ITEM
                 }
             }
             else {
-                System.out.println("Invalid slotIndex:" + index);
-                return ItemStack.EMPTY;
+                if (!this.moveItemStackTo(slotStack, 0, FUEL_SLOT + 1, false)) {
+                    return ItemStack.EMPTY;  // EMPTY_ITEM
+                }
             }
 
-            if (slotStackCopy.getCount() == 0) {
-                slot.set(ItemStack.EMPTY);
+            if (slotStack.isEmpty()) {
+                slot.setByPlayer(ItemStack.EMPTY);
             }
             else {
                 slot.setChanged();
             }
 
+            if (slotStack.getCount() == slotStackCopy.getCount()) {
+                return ItemStack.EMPTY;
+            }
+
             slot.onTake(playerIn, slotStack);
         }
 
-        slot.onTake(playerIn, slotStackCopy);
         return slotStackCopy;
     }
 
@@ -153,8 +150,8 @@ public class GlassKilnMenu extends RecipeBookMenu<RecipeWrapper> {
         return kilnBlockData.get(2) > 0;
     }
 
-    public boolean isFuel(ItemStack stack) {
-        return net.minecraftforge.common.ForgeHooks.getBurnTime(stack, null) > 0;
+    public boolean isFuel(@NotNull ItemStack stack) {
+        return stack.has(DataComponents.COOKING_FUEL);
     }
 
     public int getScaledProgress() {
@@ -179,56 +176,5 @@ public class GlassKilnMenu extends RecipeBookMenu<RecipeWrapper> {
 
         // this calculates how much of that progress arrow/bar needs to be rendered in the GUI
         return fuelDuration != 0 ? (int) (((float) fuelTime / (float) fuelDuration) * fuelScaleSize) : 0;
-    }
-
-    @Override
-    public void fillCraftSlotsStackedContents(@NotNull StackedContents helper) {
-        for (int i = 0; i < inventory.getSlots(); i++) {
-            helper.accountSimpleStack(inventory.getStackInSlot(i));
-        }
-    }
-
-    @Override
-    public void clearCraftingContent() {
-        for (int i = 0; i < 2; i++) {
-            this.inventory.setStackInSlot(i, ItemStack.EMPTY);
-        }
-    }
-
-    @Override
-    public boolean recipeMatches(@NotNull Recipe<? super RecipeWrapper> recipe) {
-        return recipe.matches(new RecipeWrapper(inventory), level);
-    }
-
-    @Override
-    public int getResultSlotIndex() {
-        return RESULT_SLOT;
-    }
-
-    @Override
-    public int getGridWidth() {
-        // width of ingredient slots
-        return 2;
-    }
-
-    @Override
-    public int getGridHeight() {
-        // height of ingredient slots
-        return 2;
-    }
-
-    @Override
-    public int getSize() {
-        return INVENTORY_SIZE;
-    }
-
-    @Override
-    public @NotNull RecipeBookType getRecipeBookType() {
-        return ModRecipes.GLASSBLOWING_BOOK;
-    }
-
-    @Override
-    public boolean shouldMoveToInventory(int slot) {
-        return slot < (getGridWidth() * getGridHeight());
     }
 }

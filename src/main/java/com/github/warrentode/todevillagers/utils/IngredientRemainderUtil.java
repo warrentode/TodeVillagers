@@ -1,18 +1,18 @@
 package com.github.warrentode.todevillagers.utils;
 
-/*
+/**
  * Copyright (c) 2024 Warren Tode
- *
+ * <p>
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the “Software”), to deal in the
  * Software without restriction, including without limitation the rights to use, copy,
  * modify, merge, publish, distribute, sublicense, and/or sell copies of the Software,
  * and to permit persons to whom the Software is furnished to do so, subject to the
  * following conditions:
- *
+ * <p>
  * The above copyright notice and this permission notice shall be included in all copies
  * or substantial portions of the Software.
- *
+ * <p>
  * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
  * INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
  * PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
@@ -21,12 +21,11 @@ package com.github.warrentode.todevillagers.utils;
  */
 
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -83,7 +82,7 @@ public class IngredientRemainderUtil {
     }
 
     // Utility method to get the remainder stack and handle durability if needed
-    public static @Nullable ItemStack getRemainder(@NotNull ItemStack stack) {
+    public static @NotNull ItemStack getRemainder(@NotNull ItemStack stack) {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -91,8 +90,9 @@ public class IngredientRemainderUtil {
         Item item = stack.getItem();
 
         // Vanilla remainder
-        if (stack.hasCraftingRemainingItem()) {
-            return stack.getCraftingRemainingItem();
+        ItemStackTemplate craftingRemainder = stack.getCraftingRemainder();
+        if (craftingRemainder != null) {
+            return craftingRemainder.create();
         }
 
         // Explicit item overrides
@@ -119,7 +119,7 @@ public class IngredientRemainderUtil {
                     return ItemStack.EMPTY;
                 }
                 else if (copy.isDamageableItem()) {
-                    copy.hurt(1, RandomSource.create(), null);
+                    copy.setDamageValue(copy.getDamageValue() + 1);
                     return copy;
                 }
                 else {
